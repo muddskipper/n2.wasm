@@ -1,0 +1,13 @@
+[package]
+name = "celegan_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "celegan_core"
+
+[features]
+# World::new gives the worm the page shows instead of the launched one
+page = []
+# Needs data/eigenworms.txt, which is not included here (see README)
+posture = []

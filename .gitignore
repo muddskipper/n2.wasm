@@ -1,0 +1,7 @@
+target/
+dist/
+tools/raw/*
+!tools/raw/SOURCES.md
+node_modules/
+/data/
+

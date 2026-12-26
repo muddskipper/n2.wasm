@@ -1,0 +1,14 @@
+[package]
+name = "celegan_wasm"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+celegan_core = { path = "../core" }
+
+[features]
+# only for running the web tests on the page's worm; the page itself switches it on at run time
+page = ["celegan_core/page"]

@@ -1,0 +1,23 @@
+{
+  "name": "celegan",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "node --test web/test/*.test.mjs",
+    "about": "node tools/build_about.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "binaryen": "^132.0.0",
+    "katex": "^0.19.1",
+    "marked": "^18.4.0"
+  },
+  "private": true
+}

@@ -1,0 +1,13 @@
+[package]
+name = "bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+celegan_core = { path = "../core" }
+rayon = "1"
+
+[features]
+page = ["celegan_core/page"]
+# Needs core/data/eigenworms.txt, which is not included here (see README)
+posture = ["celegan_core/posture"]
