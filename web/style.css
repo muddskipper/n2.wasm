@@ -81,3 +81,4 @@ tr>:last-child{padding-right:0}@media(max-width:759px){table{font-size:15px;line
 td{white-space:nowrap}
 @media(max-width:899px){.eye .zoom{right:18px}.eye .zoom.left{left:18px}#viewer .zoom{right:16px}
   .tools{display:grid;grid-template-columns:repeat(4,max-content);gap:6px 18px}#views{grid-column:1/-1;justify-self:start}#stagebox{bottom:calc(37svh + 154px)}}
+@media(max-width:899px) and (pointer:coarse){#viewer #out,#viewer #in{display:none}}
