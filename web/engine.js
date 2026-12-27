@@ -23,7 +23,7 @@ export function along(b, u) {
   return { x, y, nx: -dy / l, ny: dx / l };
 }
 
-export const names = brain.names, job = (i) => ['senses', 'decides', 'moves muscles'][JOB[i]];
+export const names = brain.names, job = (i) => ['senses', 'logic', 'moves muscles'][JOB[i]];
 let sim = null, V = null, paused = calm.matches, frameMs = 30, cost = 0, eased = 0, last = 0, pending = 0, onScreen = true;
 let frame = { body: Float32Array.from(brain.body), act: Float32Array.from(brain.act), aux: [1, 0, 0, 0], simMs: 0, behaviour: 0 };
 const mean = Float32Array.from(brain.act), track = [], fired = [];

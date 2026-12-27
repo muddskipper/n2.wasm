@@ -411,7 +411,7 @@ $$
 
 so one bite barely shows, a few in the same place clear it, and the edges fade out instead of stopping at a line. The bite size and strength were set by eye. This is only a picture: it does not change how the simulated worm smells or eats.
 
-**Lights out.** The same live worm with its cells coloured by job: blue senses, yellow decides, pink moves muscles. A cell glows by how far its activation $a_i$ jumps above its own running average $\bar a_i$ (like $\Delta F/F$ in calcium imaging):
+**Lights out.** The same live worm with its cells coloured by job: blue senses, yellow logic (the interneurons), pink moves muscles. A cell glows by how far its activation $a_i$ jumps above its own running average $\bar a_i$ (like $\Delta F/F$ in calcium imaging):
 
 $$
 \mathrm{glow}_i=\mathrm{clip}\big(2.2\,(a_i-\bar a_i),\,0,\,1\big),\qquad \tau\,\dot{\bar a}_i=a_i-\bar a_i,\ \ \tau=2\ \mathrm{s}.
@@ -422,9 +422,9 @@ The green cells in the microscope view and the cells in the neuron viewer use th
 
 **The neuron viewer.** All 302 neurons and their 4,684 connections (3,604 chemical ones, leaving out cells that connect to themselves, and 1,080 gap junctions), with three ways to lay them out:
 
-- *By job* puts sensory, inter and motor neurons in three groups, with the best connected cells in the middle of each.
-- *In the body* is the live worm in 3D. Cells keep their real order from head to tail, but I stretched the crowded head so you can tell them apart, drew the body 1.9 times fatter, and bundled the long wires along the belly, near where the real nerve cord runs. The flat simulation gives the bends; the depth comes from published cell positions.
-- *By connection* pulls strongly connected cells together. The throat's 20 neurons end up in a clump of their own, because in this wiring map only two gap junctions join them to the rest.
+- *Flat* puts sensory, inter and motor neurons in three groups, with the best connected cells in the middle of each.
+- *3D body* is the live worm in 3D. Cells keep their real order from head to tail, but I stretched the crowded head so you can tell them apart, drew the body 1.9 times fatter, and bundled the long wires along the belly, near where the real nerve cord runs. The flat simulation gives the bends; the depth comes from published cell positions.
+- *Force-directed graph* is a standard way to draw a network, here in 3D: every cell pushes the others away and every connection pulls its two cells together, so strongly connected cells end up close. The throat's 20 neurons end up in a clump of their own, because in this wiring map only two gap junctions join them to the rest.
 
 When a cell jumps, a pulse runs out along its real connections. **The wires are the real ones, but the pulse's speed is for show.** *Fire it* pushes 100 pA into that cell for 0.4 s, and *Silence it* switches the cell off, both in the running simulation. *Merge twins* draws each class of matching cells as one.
 

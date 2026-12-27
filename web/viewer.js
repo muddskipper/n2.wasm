@@ -4,7 +4,7 @@ import * as worm from './engine.js';
 
 const N = 302, $ = (s) => document.querySelector(s), box = $('#viewer');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const JOBS = ['senses', 'decides', 'moves muscles'], TITLES = ['Senses', 'Decides', 'Moves muscles'];
+const JOBS = ['senses', 'logic', 'moves muscles'], TITLES = ['Senses', 'Logic', 'Moves muscles'];
 const RGB = [[84, 214, 255], [255, 205, 64], [255, 92, 150]], css = (j, a = 1) => `rgba(${RGB[j]},${a})`;
 const ROLE = {
   AVA: 'In real worms, this pair drives backing up.', AVB: 'In real worms, this pair drives crawling forward.', AVD: 'In real worms, it passes head touch on to the back-up cells.', AVE: 'In real worms, it helps drive backing up.', PVC: 'In real worms, it passes tail touch on to the go-forward cells.',
