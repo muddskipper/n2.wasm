@@ -238,9 +238,9 @@ The smaller nudges:
 
 There is also a switch that applies the motor circuit back to front while AVA is active, which makes the worm back up. In this version AVA never turns on, so the flip never happens.
 
-### 5.3 What it does next (draft)
+### 5.3 What it does next
 
-The plain crawl is as regular as a metronome. A small hand-written layer (`core/src/decide.rs`) sits on top of it. It switches between four states: running, lingering, stopping to look around, and turning. How long each lasts is random, with a few long ones, and the same seed always gives the same worm. Opening the page with `?deciding=0&smooth=0` turns off both this layer and the smoother crawl of Section 5.4, and the worm is then number for number the launched crawl.
+The plain crawl is as regular as a metronome. A small hand-written layer (`core/src/decide.rs`) sits on top of it. It switches between four states: running, lingering, stopping to look around, and turning. How long each lasts is random, with a few long ones, and the same seed always gives the same worm. Opening the page with `?deciding=0&smooth=0` turns off both this layer and the smoother crawl of Section 5.4, and the worm is then number for number my first version.
 
 **What goes through simulated neurons.** Food smell drives the ASE, AWA and AWC cells, and a change in temperature drives AFD. The layer reads the voltages of ASEL, ASER and AFD. When smell changes, the worm stops to look around. When things get worse, a run ends sooner. To change speed it injects current into AVB, the forward command pair, and the rhythm's clock follows AVB's voltage.
 
@@ -248,9 +248,9 @@ The plain crawl is as regular as a metronome. A small hand-written layer (`core/
 
 **What it imitates.** Real worms switch between long-lasting roaming and dwelling [15], turn at irregular intervals and search locally after losing food [12], curve by amounts with a long tail [29], and make fast head casts on top of the slow body bend [30]. I took these from the papers' abstracts. Real states can last minutes. Here they last seconds, so that a visitor can see them. Real worms also back up, and this one still does not.
 
-### 5.4 A smoother crawl, fitted to real worms (draft)
+### 5.4 A smoother crawl, fitted to real worms
 
-The launched worm jerks. The front of its body snaps from one bend to the other, and each snap pushes it forward, so its speed swings between about 0.12 and 0.41 body lengths per second within every bend. Replaying the same bends with only their smooth part removes about three quarters of that swing. So the page now uses a different body: the muscles have to bend it against the drag of the agar, so a sudden change in the muscles becomes a smooth bend.
+My first version jerked. The front of its body snapped from one bend to the other, and each snap pushed it forward, so its speed swung between about 0.12 and 0.41 body lengths per second within every bend. Replaying the same bends with only their smooth part removes about three quarters of that swing. So the page now uses a different body: the muscles have to bend it against the drag of the agar, so a sudden change in the muscles becomes a smooth bend.
 
 **What was fitted to recordings.** Ten numbers: how strongly the agar holds the body back, the muscles' speed, strength and smoothing, how much stronger they get toward the tail, the pace of the motor rhythm, how strongly neurons sense bending, and three for the scripted head swing. A short random search tuned them to the steady forward crawl of 11 tracked wild-type worms from the Open Worm Movement Database (Schafer lab, CC BY 4.0; records in `tools/raw/SOURCES.md`). No single neuron or synapse was fitted: movement alone cannot pin those down.
 
@@ -258,7 +258,7 @@ The launched worm jerks. The front of its body snaps from one bend to the other,
 
 **How it compares.** Six recordings were kept out of the tuning and opened once, afterwards. The table shows the middle value during steady forward crawling, on food. The simulated columns include the layer from Section 5.3, for three seeds of 5 minutes each. "Speed swing" is the spread of speed within 6 seconds divided by its middle value.
 
-| | 4 held-back worms | Smooth | Launched crawl with 5.3 |
+| | 4 held-back worms | Smooth | First version with 5.3 |
 |---|---|---|---|
 | Speed (body lengths/s) | 0.10 to 0.17 | 0.16 to 0.18 | 0.23 to 0.26 |
 | Speed swing | 0.43 to 0.72 | 0.71 to 0.79 | 1.22 to 1.38 |
@@ -303,14 +303,14 @@ Everything lives in `core/data/tuned.json`.
 2. *Too much of the network is maxed out* (Section 3). The proper fix is to fit the balance of excitation and inhibition to recordings, for example [19].
 3. *Food and temperature seeking are steered by formula,* not by the wiring.
 4. *The rhythm is partly built in* (Eq. 3), and the body has only 24 links.
-5. *Two of my own checks fail,* and I left them failing instead of loosening them. Both are run on the launched crawl. One asks for a rhythm of at least 0.30 Hz, and that crawl does 0.292; the worm on the page passes it. The other fires AVA and asks its voltage to rise by at least 8 mV, and it rises by about 5 in both.
+5. *Two of my own checks fail,* and I left them failing instead of loosening them. Both are run on the first version. One asks for a rhythm of at least 0.30 Hz, and it does 0.292; the worm on the page passes it. The other fires AVA and asks its voltage to rise by at least 8 mV, and it rises by about 5 in both.
 6. *Three more checks fail on the worm the page shows,* all because of the layer in Section 5.3. Dropping food is now something it notices, where a check says it should not be. Heading for food, it covers 0.98 BL in 12 s where a check wants 1. And with a bigger time step it pauses at different moments, so a check on step size fails. With the layer off, the steps agree within one per cent.
 
 ### 7.1 The 14 published experiments
 
 Each experiment fires or removes named neurons and asks whether the simulated worm reacts in the direction real worms are reported to. The checks were frozen before the crawl was tuned and have not been edited.
 
-**How it is run.** `cargo run -p bench --release --features page -- literature` runs the worm the page shows (without `--features page` it runs the launched one, which scores 5 of 14). The code is `bench/src/literature.rs`.
+**How it is run.** `cargo run -p bench --release --features page -- literature` runs the worm the page shows (without `--features page` it runs the first version, which scores 5 of 14). The code is `bench/src/literature.rs`.
 
 - *Worm.* Default settings and background noise, 0.1 ms steps (the page uses 0.25 ms), an empty plate. The smooth crawl is on from the start and the layer of Section 5.3 from 8 s. All shortcuts of Section 5.2 are on, though food and temperature steering have nothing to act on.
 - *Trial.* 25 s to settle, then 10 s. Three random starts. At least two must match. There are no other statistics.
@@ -411,7 +411,7 @@ $$
 
 so one bite barely shows, a few in the same place clear it, and the edges fade out instead of stopping at a line. The bite size and strength were set by eye. This is only a picture: it does not change how the simulated worm smells or eats.
 
-**Lights out.** The same live worm with its cells coloured by job: blue senses, yellow logic (the interneurons), pink moves muscles. A cell glows by how far its activation $a_i$ jumps above its own running average $\bar a_i$ (like $\Delta F/F$ in calcium imaging):
+**Lights out.** The same live worm with its cells coloured by job: blue senses, yellow logic (interneurons), pink movement (motor neurons). A cell glows by how far its activation $a_i$ jumps above its own running average $\bar a_i$ (like $\Delta F/F$ in calcium imaging):
 
 $$
 \mathrm{glow}_i=\mathrm{clip}\big(2.2\,(a_i-\bar a_i),\,0,\,1\big),\qquad \tau\,\dot{\bar a}_i=a_i-\bar a_i,\ \ \tau=2\ \mathrm{s}.
@@ -439,7 +439,7 @@ At the 0.1 ms reference step, real time is 10,000 steps per second, so the max t
 | WebAssembly SIMD (Node) | 134,000 | 13 $\times$ |
 | WebAssembly SIMD with fast math (Node) | 142,000 | 14 $\times$ |
 
-(One run each on my PC, 2026-12-25. An earlier, simpler version was 20 to 40 per cent faster; `docs/perf.md` keeps those numbers.)
+(One run each on my home PC, 2026-12-25. An earlier, simpler version was 20 to 40 per cent faster; `docs/perf.md` keeps those numbers.)
 
 **Step size.** Because the update is exponential Euler I could just try bigger steps (`bench dtstudy`). The gait barely cares, so the browser now defaults to 0.25 ms and uses 0.5 ms above 10 times speed, and the code can run up to 60 times speed.
 
@@ -449,7 +449,7 @@ At the 0.1 ms reference step, real time is 10,000 steps per second, so the max t
 | 0.25 ms | 0.327 | 0.146 | 0.55 | 48 $\times$ |
 | 0.50 ms | 0.326 | 0.146 | 0.55 | 87 $\times$ |
 
-(Smooth crawl without the layer of Section 5.3 and without noise, one start, 50 s in, by the page's own meter. The last column was measured on the launched crawl; the smooth one is about 8 per cent slower to compute. `core/tests/step_size.rs` re-checks the invariance on whatever ships. The timescale column is native single-thread.)
+(Smooth crawl without the layer of Section 5.3 and without noise, one start, 50 s in, by the page's own meter. The last column was measured on the first version; the smooth one is about 8 per cent slower to compute. `core/tests/step_size.rs` re-checks the invariance on whatever ships. The timescale column is native single-thread.)
 
 The step is dominated by sparse gathers (about 5,800 multiply-adds) plus a per-neuron divide and exponential. The worker caps work per frame at about 12 ms, so a slow or backgrounded tab slows the simulation down instead of freezing it or letting it burst.
 

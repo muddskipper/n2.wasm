@@ -4,19 +4,19 @@ import * as worm from './engine.js';
 
 const N = 302, $ = (s) => document.querySelector(s), box = $('#viewer');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const JOBS = ['senses', 'logic', 'moves muscles'], TITLES = ['Senses', 'Logic', 'Moves muscles'];
+const JOBS = ['sensory neuron', 'interneuron', 'motor neuron'], TITLES = ['Senses', 'Logic', 'Movement'];
 const RGB = [[84, 214, 255], [255, 205, 64], [255, 92, 150]], css = (j, a = 1) => `rgba(${RGB[j]},${a})`;
 const ROLE = {
-  AVA: 'In real worms, this pair drives backing up.', AVB: 'In real worms, this pair drives crawling forward.', AVD: 'In real worms, it passes head touch on to the back-up cells.', AVE: 'In real worms, it helps drive backing up.', PVC: 'In real worms, it passes tail touch on to the go-forward cells.',
-  DB: 'Bends the top side of the body when crawling forward.', VB: 'Bends the belly side of the body when crawling forward.', DA: 'Bends the top side of the body when backing up.', VA: 'Bends the belly side of the body when backing up.',
-  DD: 'Relaxes one side of the body while the other side bends.', VD: 'Relaxes one side of the body while the other side bends.', ALM: 'Feels a gentle touch near the head.', AVM: 'Feels a gentle touch near the head.', PLM: 'Feels a gentle touch near the tail.',
+  AVA: 'In real worms, this pair drives backing up.', AVB: 'In real worms, this pair drives crawling forward.', AVD: 'In real worms, it passes head touch on to the cells that drive backing up.', AVE: 'In real worms, it helps drive backing up.', PVC: 'In real worms, it passes tail touch on to the cells that drive crawling forward.',
+  DB: 'Bends the body toward its back when crawling forward.', VB: 'Bends the body toward its belly when crawling forward.', DA: 'In real worms, it bends the body toward its back when backing up.', VA: 'In real worms, it bends the body toward its belly when backing up.',
+  DD: 'Relaxes one side of the body while the other side bends.', VD: 'Relaxes one side of the body while the other side bends.', ALM: 'Feels a gentle touch on the front half of the body.', AVM: 'Feels a gentle touch on the front half of the body.', PLM: 'Feels a gentle touch on the back half of the body.',
   ASE: 'Tastes salt.', AWA: 'Smells food.', AWC: 'Smells food, mostly when the smell fades.', RIA: 'Helps steer the head.', RMD: 'Bends the neck.', RIM: 'Involved in the switch between forward and backward. Its exact role is debated.',
   AFD: 'Feels temperature.', ASH: 'Senses danger and pain.', AIY: 'Passes smell and temperature on toward steering.', AIB: 'Helps trigger turns.', FLP: 'Feels a harsh touch on the head.', PVD: 'Feels a harsh touch on the body.', URX: 'Senses oxygen.',
 };
 const PLAIN = ['Picks up something about the world or the body.', 'Passes signals between other neurons.', 'Connects to muscles.'];
 const CIRCUITS = [
   ['Everything', null], ['Crawl forward', ['AVB', 'PVC', 'DB', 'VB']], ['Back up', ['AVA', 'AVD', 'AVE', 'DA', 'VA']], ['Feel a touch', ['ALM', 'AVM', 'PLM', 'PVD', 'FLP']],
-  ['Smell food', ['ASE', 'AWA', 'AWC', 'AIY', 'AIZ', 'RIA']], ['Feel temperature', ['AFD', 'AIY', 'AIZ', 'RIA']], ['Steer the head', ['SMDD', 'SMDV', 'RMD', 'RMDD', 'RMDV', 'SMBD', 'SMBV', 'RME']],
+  ['Find food', ['ASE', 'AWA', 'AWC', 'AIY', 'AIZ', 'RIA']], ['Feel temperature', ['AFD', 'AIY', 'AIZ', 'RIA']], ['Steer the head', ['SMDD', 'SMDV', 'RMD', 'RMDD', 'RMDV', 'SMBD', 'SMBV', 'RME']],
 ];
 const quiet = new Set(D.calm);
 
@@ -213,7 +213,7 @@ function names(now) {
   add(S.hover, 5);
   if (amount.web > 0.6 && S.view === 'web' && S.sel < 0 && !S.circuit) { // the throat's own small nervous system floats free of the rest
     let x = 0, y = 0; for (const i of THROAT) { x += pos[2 * i] / THROAT.length; y = Math.max(y, pos[2 * i + 1]); }
-    ctx.globalAlpha = wires * amount.web; ctx.font = `650 15px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#ffe2a0'; const t = 'The throat runs its own tiny brain', w = ctx.measureText(t).width / 2; x = Math.min(area.x + area.w - w, Math.max(area.x + w, x)); ctx.strokeText(t, x, y + 26); ctx.fillText(t, x, y + 26); ctx.globalAlpha = 1;
+    ctx.globalAlpha = wires * amount.web; ctx.font = `650 15px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.fillStyle = '#ffe2a0'; const t = 'The throat has its own small nervous system', w = ctx.measureText(t).width / 2; x = Math.min(area.x + area.w - w, Math.max(area.x + w, x)); ctx.strokeText(t, x, y + 26); ctx.fillText(t, x, y + 26); ctx.globalAlpha = 1;
   }
   const taken = []; ctx.lineJoin = 'round';
   for (const [i, p] of [...want].sort((a, b) => b[1] - a[1])) {
@@ -250,8 +250,8 @@ const list = (all, id) => { const show = S.all === id ? all : all.slice(0, 5); r
 function card() {
   const i = S.sel, one = $('#one'), none = $('#none'); one.hidden = i < 0; none.hidden = i >= 0; box.classList.toggle('has', i >= 0); worm.mark(i); if (i < 0) return;
   const side = /L$/.test(D.names[i]) && D.names[i] !== D.cls[i] ? 'left side' : /R$/.test(D.names[i]) && D.names[i] !== D.cls[i] ? 'right side' : '';
-  $('#cname').textContent = D.names[i]; $('#cjob').innerHTML = `<i style="background:${css(D.job[i])}"></i>${JOBS[D.job[i]]}${side ? ', ' + side : ''}${quiet.has(i) ? ', calms its targets' : ''}`; $('#crole').textContent = ROLE[D.cls[i]] || PLAIN[D.job[i]];
-  $('#mute').textContent = worm.silenced.has(i) ? 'Wake it up' : 'Silence it';
+  $('#cname').textContent = D.names[i]; $('#cjob').innerHTML = `<i style="background:${css(D.job[i])}"></i>${JOBS[D.job[i]]}${side ? ', ' + side : ''}${quiet.has(i) ? ', inhibits its targets' : ''}`; $('#crole').textContent = ROLE[D.cls[i]] || PLAIN[D.job[i]];
+  $('#mute').textContent = worm.silenced.has(i) ? 'Turn it back on' : 'Silence it';
   $('#talks').innerHTML = `<h3>Talks to ${out[i].length}<span>synapses</span></h3>${out[i].length ? list(out[i], 'out') : '<p>No synapses onto other neurons.</p>'}<h3>Listens to ${into[i].length}<span>synapses</span></h3>${into[i].length ? list(into[i], 'in') : '<p>No synapses from other neurons.</p>'}${elec[i].length ? `<p>Also joined electrically to ${elec[i].length} ${elec[i].length > 1 ? 'cells' : 'cell'}.</p>` : ''}`;
 }
 function select(i) { S.sel = i; S.all = null; card(); if (i >= 0) $('#info').scrollTop = 0; }
@@ -264,7 +264,7 @@ const reset = () => { S.zoom = 1; S.pan = [0, 0]; S.held = false; S.drift = [0, 
 const level = () => { reset(); travel(600, 0, () => 0); };
 const hold = () => { S.held = true; };
 function zap(i) { pulse[i] = performance.now(); rest[i] = pulse[i] + 900; worm.fire([i]); }
-const silence = (i) => { worm.silence(i, !worm.silenced.has(i)); card(); $('#wake').hidden = !worm.silenced.size; $('#wake').textContent = `Wake up all ${worm.silenced.size}`; };
+const silence = (i) => { worm.silence(i, !worm.silenced.has(i)); card(); $('#wake').hidden = !worm.silenced.size; $('#wake').textContent = worm.silenced.size > 1 ? `Turn all ${worm.silenced.size} back on` : 'Turn it back on'; };
 
 /* ---------- loop ---------- */
 let last = 0, near60 = 0;
@@ -333,7 +333,7 @@ box.addEventListener('click', (e) => {
   if (b.id === 'gaps') { S.gap = !S.gap; b.setAttribute('aria-checked', S.gap); } if (b.id === 'pairs') { S.merged = !S.merged; b.setAttribute('aria-checked', S.merged); regroup(); travel(800, 200, () => Math.random()); }
 });
 box.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-cell]'); S.hover = b ? +b.dataset.cell : -1; });
-$('#strong').addEventListener('input', (e) => { S.minW = +e.target.value; $('#strongv').textContent = `${S.minW} ${S.minW > 1 ? 'synapses' : 'synapse'}`; });
+$('#strong').addEventListener('input', (e) => { S.minW = +e.target.value; $('#strongv').textContent = `${S.minW}+`; });
 const find = $('#find'), found = $('#found');
 function hits() { const q = find.value.trim().toUpperCase(); const all = q ? D.names.map((n, i) => [n, i]).filter(([n, i]) => n.startsWith(q) || (ROLE[D.cls[i]] || '').toUpperCase().includes(q)).slice(0, 7) : []; found.innerHTML = all.map(([n, i]) => `<li><button data-cell="${i}"><b>${n}</b><em>${ROLE[D.cls[i]] || JOBS[D.job[i]]}</em></button></li>`).join('') || (q ? '<li><p>No neuron with that name.</p></li>' : ''); found.hidden = !q; }
 find.addEventListener('input', hits); find.addEventListener('keydown', (e) => { if (e.key === 'Enter') found.querySelector('button')?.click(); });

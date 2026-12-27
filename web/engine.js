@@ -23,7 +23,7 @@ export function along(b, u) {
   return { x, y, nx: -dy / l, ny: dx / l };
 }
 
-export const names = brain.names, job = (i) => ['senses', 'logic', 'moves muscles'][JOB[i]];
+export const names = brain.names, job = (i) => ['sensory neuron', 'interneuron', 'motor neuron'][JOB[i]];
 let sim = null, V = null, paused = calm.matches, frameMs = 30, cost = 0, eased = 0, last = 0, pending = 0, onScreen = true;
 let frame = { body: Float32Array.from(brain.body), act: Float32Array.from(brain.act), aux: [1, 0, 0, 0], simMs: 0, behaviour: 0 };
 const mean = Float32Array.from(brain.act), track = [], fired = [];
@@ -172,7 +172,7 @@ function loop(now) {
   if (!onScreen || document.hidden) return;
   const t0 = performance.now(); draw(); cost += (performance.now() - t0 - cost) * 0.1;
   if (cost > 9 && now - eased > 1500) { eased = now; cost = 6; if (!easier()) frameMs = Math.min(66, frameMs + 12); }
-  if (now - told > 300) { told = now; V.onStatus?.({ text: sim.error ? 'The live worm could not start here' : paused ? 'Paused' : seen ? describeMotion(motion.speed, frame.aux[1] > 0.5, frame.behaviour) : 'Waking up', speed: Math.abs(motion.speed), eating: food.on, pxPerMm: V.scale }); }
+  if (now - told > 300) { told = now; V.onStatus?.({ text: sim.error ? 'The worm couldn\'t start in this browser' : paused ? 'Paused' : seen ? describeMotion(motion.speed, frame.aux[1] > 0.5, frame.behaviour) : 'Waking up', speed: Math.abs(motion.speed), eating: food.on, pxPerMm: V.scale }); }
 }
 requestAnimationFrame(loop);
 /** Where each neuron is on the visitor's screen right now. */

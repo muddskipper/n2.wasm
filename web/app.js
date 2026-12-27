@@ -15,7 +15,7 @@ root.addEventListener('click', (e) => {
   if (d === 'go') worm.fireNamed(GO[turn++ % GO.length]);
   if (d === 'pause') { worm.toggle(); say(b, worm.isPaused() ? 'Play' : 'Pause'); }
   if (d === 'glow') { worm.setGlow(!worm.glowOn()); b.setAttribute('aria-checked', worm.glowOn()); }
-  if (d === 'look') { dark = !dark; worm.setLook(dark ? 'glow' : 'photo'); say(b, dark ? 'Lights on' : 'Lights out'); $('.first').classList.toggle('alt', dark); say($('[data-view-name]'), dark ? 'Simulation view' : 'Microscope view, simulated'); }
+  if (d === 'look') { dark = !dark; worm.setLook(dark ? 'glow' : 'photo'); say(b, dark ? 'Lights on' : 'Lights out'); $('.first').classList.toggle('alt', dark); say($('[data-view-name]'), dark ? 'Simulation view' : 'Simulated microscope view'); }
 });
 const route = () => (location.hash === '#brain' ? viewer.open(mount) : viewer.close());
 addEventListener('hashchange', route); if (location.hash === '#brain') setTimeout(route, 700);
