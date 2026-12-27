@@ -19,9 +19,19 @@
     <div class="eye stage"><canvas class="worm" role="img" aria-label="Simulated live worm on an agar plate"></canvas><p class="view" data-view-name>Simulated microscope view</p><p class="bar"><i></i><span>0.2 mm</span></p><div class="zoom left"><button data-do="pause" aria-label="Pause"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="stop" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="go" d="M3.500 1.500 14 8 3.500 14.500z"/></svg></button></div><div class="zoom"><button data-do="out" aria-label="Zoom out">&minus;</button><button data-do="in" aria-label="Zoom in">+</button></div></div>
   </header>
   <main><div class="w">
-    <section class="two"><div><h2>What comes from real worms</h2><ul><li><b>The wiring.</b> Which neurons connect, and with how many synapses, comes from a published map of the real worm.</li><li><b>The crawl.</b> I tuned it to 11 recordings of real worms, then compared it once with 6 I'd held back.</li></ul></div>
-    <div><h2>What I faked</h2><ul><li><b>Its choices.</b> The pauses, turns and steering toward food are my own code, not its brain.</li><li><b>Some of the crawl.</b> The head's swing and part of the rhythm are formulas I added.</li><li><b>The gaps.</b> The map doesn't say which connections excite and which inhibit, so most of that is assumed.</li></ul></div></section>
-    <p class="plain">One of the things I couldn't get working was the reversal response, where a worm backs up when its head is touched.</p>
+    <section class="truth"><div><h2>What's real</h2>
+      <p>The wiring of the neurons comes from <a href="https://github.com/openworm/ConnectomeToolbox">real OpenWorm data</a>.</p>
+      <p>I used 11 recordings of real worms to fit the way it crawls. It's all driven by the neurons, <span class="ring">with some exceptions<svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M22 12C70 1 150 2 184 14c22 11 6 27-44 31C88 49 18 46 8 31 0 17 40 6 112 5"/></svg></span></p></div>
+    <svg class="arrow" viewBox="0 0 200 150" aria-hidden="true"><path d="M6 128c34 14 74 6 88-22 11-23-4-42-20-34-17 9-6 37 19 34 36-4 62-32 88-76"/><path d="M151 37c12-1 22-5 31-10 0 12 3 23 8 33"/></svg>
+    <div><h2>What's fake</h2>
+      <p>I had to inject some impulses to make things happen. Pausing, turning and steering toward food are nudges from my own code, and so is part of the head's swing.</p>
+      <p>There's also some random noise added to a few of the neurons.</p>
+      <p>The map doesn't say which connections excite and which ones inhibit, so most of that is assumed.</p>
+      <p>One of the things I couldn't get working was the reversal response, where a worm backs up when its head is touched.</p></div></section>
+    <section class="alive"><h2>No, it isn't alive</h2>
+      <p>This is just a simulation. When I first came up with this idea, I was worried about it being creepy, or maybe unethical somehow.</p>
+      <p>But once I started running into the technical limits, I realized I'd essentially just built a really inefficient procedural animation.</p></section>
+    <!-- comparison -->
     <p class="links"><a href="about.html">How it works, and the 14 experiments I tested it on</a><a href="https://github.com/muddskipper/n2.wasm">Read the source code</a></p>
     <p class="fine">Wiring: Cook et al. 2019, through OpenWorm's <a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a> (MIT). Neuron positions: OpenWorm's <a href="vendor/openworm/LICENSE-c302.txt">c302</a> (MIT). Recordings: Schafer lab, Open Worm Movement Database (CC BY 4.0), resampled and scaled. Built with Claude Code.</p>
     <p class="fine">In the neuron viewer, signals follow real connections, but their speed is for show. The 3D body view stretches the crowded head, draws the worm fatter and bundles the wires along the belly.</p>
