@@ -31,7 +31,24 @@
     <section class="alive"><h2>No, it isn't alive</h2>
       <p>This is just a simulation. When I first came up with this idea, I was worried about it being creepy, or maybe unethical somehow.</p>
       <p>But once I started running into the technical limits, I realized I'd essentially just built a really inefficient procedural animation.</p></section>
-    <!-- comparison -->
+    <section class="versus"><h2>How inefficient is it?</h2>
+      <div class="split"><div><p>I made a second worm to find out. It has no neurons, just a wave running down the body, tuned to the same 11 recordings.</p>
+      <p>It needs about 1,900 times less computing, mostly because mine runs all 302 neurons 4,000 times for every second of crawling.</p>
+      <p>Neither one wins on movement. Mine is closer to real worms on speed and bending. The simple one is closer on backing up, but that's just a random timer, and it can't sense food or anything else.</p></div>
+      <figure><svg viewBox="0 0 500 380" role="img" aria-label="One green dot for the simple worm among 1,900 dots for the brain worm"><defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.1" fill="#111a1d"/></pattern></defs><rect width="500" height="380" fill="url(#dots)"/><circle cx="5" cy="375" r="4.6" fill="#1b8f3a" stroke="#fff"/></svg>
+      <figcaption><span><i class="one"></i>What the simple worm needs</span><span><i class="all"></i>What mine needs, 1,900 times as much</span></figcaption></figure></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="The two worms compared"><table><thead><tr><th></th><th>Worm with a brain</th><th>Simple worm</th><th>Real worms</th></tr></thead><tbody>
+      <tr><th>Computing for one second of crawling</th><td>42 ms</td><td>0.022 ms</td><td></td></tr>
+      <tr><th>Updates per second</th><td>4,000</td><td>30</td><td></td></tr>
+      <tr><th>Program size</th><td>242 KB</td><td>11 KB</td><td></td></tr>
+      <tr><th>Body lengths per second</th><td>0.16</td><td>0.21</td><td>0.16</td></tr>
+      <tr><th>Bends per second</th><td>0.31</td><td>0.41</td><td>0.32</td></tr>
+      <tr><th>Times it backs up per minute</th><td>0</td><td>4.4</td><td>4.7</td></tr></tbody></table></div>
+      <p class="note">Measured on my PC, one processor thread, both in WebAssembly. Real worms are recordings I didn't tune on.</p></section>
+    <section class="why"><h2>Why WebAssembly</h2>
+      <p>The worm is written in Rust. WebAssembly lets your browser run it as compiled code, close to what your processor speaks, instead of JavaScript. It can also do some of the math four numbers at a time.</p>
+      <p>I figured it would be really slow without it, so I tested the neurons in plain JavaScript too. WebAssembly was 1.5 times faster, but JavaScript would have kept up.</p>
+      <p>The brain also runs on its own thread, so it doesn't hold up the rest of the page.</p></section>
     <p class="links"><a href="about.html">How it works, and the 14 experiments I tested it on</a><a href="https://github.com/muddskipper/n2.wasm">Read the source code</a></p>
     <p class="fine">Wiring: Cook et al. 2019, through OpenWorm's <a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a> (MIT). Neuron positions: OpenWorm's <a href="vendor/openworm/LICENSE-c302.txt">c302</a> (MIT). Recordings: Schafer lab, Open Worm Movement Database (CC BY 4.0), resampled and scaled. Built with Claude Code.</p>
     <p class="fine">In the neuron viewer, signals follow real connections, but their speed is for show. The 3D body view stretches the crowded head, draws the worm fatter and bundles the wires along the belly.</p>

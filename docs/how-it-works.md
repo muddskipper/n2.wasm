@@ -455,6 +455,33 @@ At the 0.1 ms reference step, real time is 10,000 steps per second, so the max t
 
 The step is dominated by sparse gathers (about 5,800 multiply-adds) plus a per-neuron divide and exponential. The worker caps work per frame at about 12 ms, so a slow or backgrounded tab slows the simulation down instead of freezing it or letting it burst.
 
+### 11.1 Against a worm with no brain
+
+To see what the neurons cost, I wrote a second worm without any: a wave runs down the body, and drag turns it into crawling. It is tuned to the same 11 recordings. Its pauses and reversals are random timers, and it has no senses, no food and no neurons to fire.
+
+| Per simulated second, one thread | This worm | Simple worm |
+|---|---|---|
+| Computing time | 42 ms (24 times real time) | 0.022 ms (about 45,000 times) |
+| Updates | 4,000 | 30 |
+| Program size (gzipped) | 242 KB (101 KB) | 11 KB (5 KB) |
+| Memory | 1.5 MB | 1.1 MB, mostly WebAssembly's default 1 MB |
+
+| Steady crawling, middle values | Real, used for tuning | Real, held back | This worm | Simple worm |
+|---|---|---|---|---|
+| Speed (BL/s) | 0.20 | 0.16 | 0.16 | 0.21 |
+| Bends per second | 0.36 | 0.32 | 0.31 | 0.41 |
+| Wavelength (BL) | 0.63 | 0.63 | 0.63 | 0.64 |
+| Speed swing | 0.47 | 0.52 | 0.77 | 0.59 |
+| Backs up, per minute | 4.2 | 4.7 | 0 | 4.4 |
+
+Most of the cost is the number of updates: 133 times as many, and each one takes about 14 times longer.
+
+Neither wins. This worm is closer to the held-back recordings on speed and bend rate, the simple one on speed swing and backing up. The held-back recordings had already been opened once (Section 5.4), so they are not a fresh test.
+
+**Is WebAssembly needed?** I also wrote the neuron step in plain JavaScript. WebAssembly ran it about 1.5 times faster, but the JavaScript still ran 23 times faster than real time.
+
+(Measured on my home PC, an Intel Core Ultra 7 265KF, 2026-12-27. Both worms ran in WebAssembly in Node, this one at the page's settings and 0.25 ms step on an empty plate, without the drawing. Cost is the median of 3 rounds of 3 timings. Movement is from 3 runs of 5 minutes for this worm and 12 for the simple one, which pauses more, so its numbers are noisier. The JavaScript test covers the neuron step only.)
+
 ## 12. Implementation
 
 - `core/src/neurons.rs` network kernel, `body.rs` physics, `world.rs` worm, sensing, feeding, thermal field and metrics, `metrics.rs` gait estimators, `fastmath.rs` optional polynomial exponential.

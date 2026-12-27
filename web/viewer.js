@@ -220,7 +220,7 @@ function names(now) {
     const x = pos[2 * i], y = pos[2 * i + 1], big = p >= 4, t = p === 5 && i !== S.sel ? `${label(i)}, ${JOBS[D.job[i]]}` : label(i); ctx.font = `${big ? 700 : 600} ${big ? 17 : 13.5}px ${FONT}`;
     const w = ctx.measureText(t).width / 2 + 5, r = nodeSize[i] * Math.sqrt(S.zoom) + (big ? 14 : 8), yy = y - r, b = [x - w, yy - 15, x + w, yy + 5];
     if (p < 4 && taken.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; taken.push(b);
-    ctx.globalAlpha = wires; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(t, x, yy); ctx.fillStyle = big ? '#fff' : `rgb(${RGB[D.job[i]].map((c) => Math.round(c * 0.4 + 153))})`; ctx.fillText(t, x, yy);
+    ctx.globalAlpha = wires; if (big) { const w = ctx.measureText(t).width; ctx.fillStyle = 'rgba(3,7,10,.88)'; ctx.beginPath(); ctx.roundRect(x - 7 - (ctx.textAlign === 'center' ? w / 2 : 0), yy - 16, w + 14, 23, 5); ctx.fill(); } ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(t, x, yy); ctx.fillStyle = big ? '#fff' : `rgb(${RGB[D.job[i]].map((c) => Math.round(c * 0.4 + 153))})`; ctx.fillText(t, x, yy);
   }
   ctx.globalAlpha = 1;
 }

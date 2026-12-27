@@ -777,6 +777,87 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </tbody></table>
 <p>(Smooth crawl without the layer of Section 5.3 and without noise, one start, 50 s in, by the page&#39;s own meter. The last column was measured on the first version; the smooth one is about 8 per cent slower to compute. <code>core/tests/step_size.rs</code> re-checks the invariance on whatever ships. The timescale column is native single-thread.)</p>
 <p>The step is dominated by sparse gathers (about 5,800 multiply-adds) plus a per-neuron divide and exponential. The worker caps work per frame at about 12 ms, so a slow or backgrounded tab slows the simulation down instead of freezing it or letting it burst.</p>
+<h3 id="1-against-a-worm-with-no-brain">11.1 Against a worm with no brain</h3>
+<p>To see what the neurons cost, I wrote a second worm without any: a wave runs down the body, and drag turns it into crawling. It is tuned to the same 11 recordings. Its pauses and reversals are random timers, and it has no senses, no food and no neurons to fire.</p>
+<table>
+<thead>
+<tr>
+<th>Per simulated second, one thread</th>
+<th>This worm</th>
+<th>Simple worm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Computing time</td>
+<td>42 ms (24 times real time)</td>
+<td>0.022 ms (about 45,000 times)</td>
+</tr>
+<tr>
+<td>Updates</td>
+<td>4,000</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Program size (gzipped)</td>
+<td>242 KB (101 KB)</td>
+<td>11 KB (5 KB)</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>1.5 MB</td>
+<td>1.1 MB, mostly WebAssembly&#39;s default 1 MB</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Steady crawling, middle values</th>
+<th>Real, used for tuning</th>
+<th>Real, held back</th>
+<th>This worm</th>
+<th>Simple worm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Speed (BL/s)</td>
+<td>0.20</td>
+<td>0.16</td>
+<td>0.16</td>
+<td>0.21</td>
+</tr>
+<tr>
+<td>Bends per second</td>
+<td>0.36</td>
+<td>0.32</td>
+<td>0.31</td>
+<td>0.41</td>
+</tr>
+<tr>
+<td>Wavelength (BL)</td>
+<td>0.63</td>
+<td>0.63</td>
+<td>0.63</td>
+<td>0.64</td>
+</tr>
+<tr>
+<td>Speed swing</td>
+<td>0.47</td>
+<td>0.52</td>
+<td>0.77</td>
+<td>0.59</td>
+</tr>
+<tr>
+<td>Backs up, per minute</td>
+<td>4.2</td>
+<td>4.7</td>
+<td>0</td>
+<td>4.4</td>
+</tr>
+</tbody></table>
+<p>Most of the cost is the number of updates: 133 times as many, and each one takes about 14 times longer.</p>
+<p>Neither wins. This worm is closer to the held-back recordings on speed and bend rate, the simple one on speed swing and backing up. The held-back recordings had already been opened once (Section 5.4), so they are not a fresh test.</p>
+<p><strong>Is WebAssembly needed?</strong> I also wrote the neuron step in plain JavaScript. WebAssembly ran it about 1.5 times faster, but the JavaScript still ran 23 times faster than real time.</p>
+<p>(Measured on my home PC, an Intel Core Ultra 7 265KF, 2026-12-27. Both worms ran in WebAssembly in Node, this one at the page&#39;s settings and 0.25 ms step on an empty plate, without the drawing. Cost is the median of 3 rounds of 3 timings. Movement is from 3 runs of 5 minutes for this worm and 12 for the simple one, which pauses more, so its numbers are noisier. The JavaScript test covers the neuron step only.)</p>
 <h2 id="implementation">12. Implementation</h2>
 <ul>
 <li><code>core/src/neurons.rs</code> network kernel, <code>body.rs</code> physics, <code>world.rs</code> worm, sensing, feeding, thermal field and metrics, <code>metrics.rs</code> gait estimators, <code>fastmath.rs</code> optional polynomial exponential.</li>
