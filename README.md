@@ -38,7 +38,7 @@ Expect some failures. They are known and left as they are:
 
 - Core tests: 49 pass, 1 fails (`stimulating_a_neuron_fires_it`).
 - Core tests on the page's worm: 46 pass, 4 fail (that one, two food-sensing tests and `larger_steps_keep_the_gait`).
-- Page tests: 48 pass, 2 fail (the crawl check on seeds 1 and 2, once for each build).
+- Page tests: 50 pass, 2 fail (the crawl check on seeds 1 and 2, once for each build).
 - Published experiments: 6 of 14 pass, with the caveat under Score.
 
 ## Folder map
@@ -49,7 +49,7 @@ Expect some failures. They are known and left as they are:
 | `wasm/` | The layer that exposes the core to the browser |
 | `web/` | The page: the live worm (`engine.js`, `worm-looks.js`), the neuron viewer (`viewer.js`), tests. `web/about.html` is generated from `docs/how-it-works.md` |
 | `bench/` | Command-line experiments, including the 14 published ones |
-| `tools/` | Scripts that build the wiring file and the viewer's copy of it (`build_connections.py`), fetch the recordings and measure worms. `tools/raw/SOURCES.md` lists data sources |
+| `tools/` | Scripts that build the wiring file and the viewer's copy of it (`build_connections.py`), place the neurons on the body (`build_positions.py`), fetch the recordings and measure worms. `tools/raw/SOURCES.md` lists data sources |
 | `docs/` | The technical write-up and speed notes |
 | `scripts/` | Build and local server |
 

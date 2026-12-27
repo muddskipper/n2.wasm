@@ -20,6 +20,16 @@ export function followCamera(cam, target, dtSec, rate) {
   return { x: cam.x + (target.x - cam.x) * k, y: cam.y + (target.y - cam.y) * k };
 }
 
+/** Camera that stays on the worm. It learns the worm's velocity and moves with it, so it doesn't trail behind a steady crawl,
+ *  and it still smooths out the small sway of each bend. `cam` carries its own memory (vx, vy, tx, ty). */
+export function trackWorm(cam, target, dtSec, rate = 4, learn = 1.5) {
+  const dt = Math.max(0, dtSec); if (!dt) return cam;
+  if (cam.tx === undefined || Math.hypot(target.x - cam.x, target.y - cam.y) > 0.5) return { ...target, vx: 0, vy: 0, tx: target.x, ty: target.y };
+  const m = 1 - Math.exp(-learn * dt), vx = cam.vx + ((target.x - cam.tx) / dt - cam.vx) * m, vy = cam.vy + ((target.y - cam.ty) / dt - cam.vy) * m;
+  const next = followCamera({ x: cam.x + vx * dt, y: cam.y + vy * dt }, target, dt, rate);
+  return { ...next, vx, vy, tx: target.x, ty: target.y };
+}
+
 /** Integer canvas backing size for a CSS size; dpr is clamped to [1, maxDpr]. */
 export function fitCanvas(cssW, cssH, dpr, maxDpr = 2) {
   const d = Math.min(Math.max(Number.isFinite(dpr) ? dpr : 1, 1), maxDpr);

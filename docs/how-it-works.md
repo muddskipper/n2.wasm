@@ -39,7 +39,7 @@ The wiring is the whole-animal hermaphrodite connectome from Cook et al. [1], pu
 | Neuromuscular junctions (neuron to segment-side) | | 690 |
 | Body-wall muscle segments | $K$ | 24, each dorsal and ventral |
 
-The body-wall muscles (dBWM and vBWM 1 to 24, left and right) are folded into $K = 24$ segments with one dorsal and one ventral group each, so 48 muscle groups. Soma coordinates come from the OpenWorm NeuroML cell files, and only the drawing uses them.
+The body-wall muscles (dBWM and vBWM 1 to 24, left and right) are folded into $K = 24$ segments with one dorsal and one ventral group each, so 48 muscle groups. Cell-body coordinates come from the OpenWorm NeuroML cell files, and only the drawing uses them. That published worm is bent, so `tools/build_positions.py` straightens it first: it finds the middle line between the back and belly nerve cords and measures each cell along and across it.
 
 **Signs are assumed, not measured.** The data gives structure, not polarity. So every neuron is excitatory except a documented GABAergic set (DD, VD, RME, AVL, DVB, RIS) [10]. Real synapses also use glutamate receptors of both signs plus neuropeptides, and none of that is in the data. That makes 276 neurons excitatory by assumption and 26 inhibitory by evidence, and the assumption is certainly wrong for some of the 276. The only other signs I set by hand are between the command neurons (Section 3.3) and from the touch cells (Section 5). Two groups of strengths are also changed by hand or by a fit instead of following the synapse counts: those command connections, and the gap junctions from the front touch cells to AVD, which are set to 26 times their wired strength.
 
@@ -393,7 +393,7 @@ $$
 
 so the strip reaches the real head and tail tips and the end curvature carries on through them. The body outline is a blunt nose that opens into a slim pharyngeal region, full width through the middle, and a long whip tail, as in the footage.
 
-**Organs and motion.** The worm shader paints what you'd see through a scope: the buccal slit and lips at the tip, the pharynx (procorpus, metacorpus bulb, isthmus and the dark terminal bulb with its grinder), a dark granular intestine around a light central lumen, and gonad arms at the sides. The pharynx pumps on the same clock as the simulation's feeding state (Section 5): the bulbs swell, the grinder flashes open, and the lips part on every pump, faster inside a lawn. There's also a small, purely visual head-only wobble (two sines at 1.35 and 2.3 Hz, at most 0.016 BL) for the fast nose probing that 24 links can't show.
+**Organs and motion.** The worm shader paints what you'd see through a scope: the buccal slit and lips at the tip, the pharynx (procorpus, metacorpus bulb, isthmus and the dark terminal bulb with its grinder, about 15 per cent of the body), a dark granular intestine around a light central lumen, and gonad arms at the sides. The pharynx pumps on the same clock as the simulation's feeding state (Section 5): the bulbs swell, the grinder flashes open, and the lips part on every pump, faster inside a lawn. There's also a small, purely visual head-only wobble (two sines at 1.35 and 2.3 Hz, at most 0.016 BL) for the fast nose probing that 24 links can't show.
 
 **The eaten path.** Food only goes where the mouth is, and only while it is open. The mouth opens and shuts with the pumping phase $p$ (0 to 1 in each pump):
 
@@ -418,7 +418,9 @@ $$
 \tag{18}
 $$
 
-The green cells in the microscope view and the cells in the neuron viewer use the same number.
+The neuron viewer uses the same number. The microscope view shows only the worm, with no lit cells, because you would not see them in a real one either. Each cell is drawn at its published place in the body (Section 2), seen from the side. Two things in that are my assumptions: that the nerve cords run 86 per cent of the way out to the skin, and that the tail tip is 15 µm past the last nerve fibre.
+
+**The camera** moves with the worm at its own smoothed speed, so it does not trail behind, and it steps back a little while there is food out so that both fit.
 
 **The neuron viewer.** All 302 neurons and their 4,684 connections (3,604 chemical ones, leaving out cells that connect to themselves, and 1,080 gap junctions), with three ways to lay them out:
 

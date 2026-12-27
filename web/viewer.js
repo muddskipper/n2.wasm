@@ -1,5 +1,6 @@
 // The neuron viewer: all 302 cells and every mapped connection, drawn with WebGL and driven by the live worm.
 import D from './connections.js';
+import places from './positions.js';
 import * as worm from './engine.js';
 
 const N = 302, $ = (s) => document.querySelector(s), box = $('#viewer');
@@ -47,12 +48,11 @@ const plans = [seeds(false), seeds(true)];
 const mid3 = (src) => src.map((_, i) => { const f = family[kindOf[i]]; return [0, 1, 2].map((c) => f.reduce((s, m) => s + src[m][c], 0) / f.length); });
 // Real head to tail order, with the crowded head stretched so the cells can be told apart.
 const byAP = D.body.map((p) => p[1]).sort((a, b) => a - b), rank = (y) => { let k = 0; while (k < N && byAP[k] < y) k++; return k / (N - 1) * 2 - 1; };
-// The published positions come from a bent worm. BELLY follows its nerve cord and GIRTH its half width, so each cell can be placed around a straight middle line.
-const BELLY = [[-1, 0.135], [-0.91, 0.105], [-0.87, 0.085], [-0.838, 0.066], [-0.78, 0.03], [-0.72, -0.013], [-0.66, -0.053], [-0.57, -0.107], [-0.48, -0.15], [-0.4, -0.168], [-0.33, -0.173], [-0.24, -0.162], [-0.14, -0.133], [-0.02, -0.06], [0.05, -0.022], [0.13, 0.013], [0.2, 0.024], [0.28, 0.021], [0.39, 0.001], [0.5, -0.03], [0.6, -0.05], [0.73, -0.061], [0.82, -0.053], [0.91, -0.019], [0.96, 0], [1, 0.02]];
+// How far a cell can sit to the left or right, along the published worm.
 const GIRTH = [[-1, 0.022], [-0.9, 0.034], [-0.8, 0.05], [-0.6, 0.07], [0.5, 0.075], [0.8, 0.045], [1, 0.016]];
 const read = (t, y) => { let k = 1; while (k < t.length - 1 && t[k][0] < y) k++; const [a, p] = t[k - 1], [b, q] = t[k]; return p + (q - p) * Math.min(1, Math.max(0, (y - a) / (b - a))); };
 const inside = (v) => Math.max(-0.86, Math.min(0.86, v));
-const roomy = D.body.map(([x, y, z]) => { const g = read(GIRTH, y); return [inside(x / g), 0.03 + 0.94 * (y * 0.45 + rank(y) * 0.55 + 1) / 2, inside((z - read(BELLY, y)) / g - 0.8)]; });
+const roomy = D.body.map(([x, y], i) => { const g = read(GIRTH, y); return [inside(x / g), 0.03 + 0.94 * (y * 0.45 + rank(y) * 0.55 + 1) / 2, inside(places.v[i])]; });
 const BODY = [roomy, mid3(roomy)], WEB = [D.web, mid3(D.web)];
 
 const S = { open: false, view: 'job', merged: false, minW: 3, gap: false, sel: -1, hover: -1, circuit: 0, zoom: 1, pan: [0, 0], yaw: 0.5, pitch: 0.35, held: false, drift: [0, 0] };

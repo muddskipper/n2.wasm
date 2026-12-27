@@ -73,21 +73,21 @@ precision highp float; in vec2 vuv; in vec2 scr; in vec2 vn; out vec4 o; uniform
 ${NOISE}
 float blob(float u, float c, float r){ return exp(-pow((u - c) / r, 2.0)); }
 void main(){
-  float u = vuv.x, v = vuv.y, e = abs(v);
+  float u = vuv.x, v = vuv.y, e = abs(v), q = u * 1.62; // q: along the throat, which ends 15% of the way down, as in the real worm
   if (mode == 3) { float s = smoothstep(1.0, 0.15, e) * smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.86, u); o = vec4(vec3(0.24, 0.13, 0.0), 1.0) * 0.34 * s; return; }
   float alpha = smoothstep(1.0, 1.0 - 2.0 * max(fwidth(v), 1e-4), e), ph = fract(pump);
   float pulse = exp(-pow((ph - 0.12) / 0.07, 2.0)) + 0.35 * exp(-pow((ph - 0.28) / 0.14, 2.0));
   float inner = 0.74 - 0.05 * e * e, tailClear = smoothstep(0.76, 0.92, u);
-  float gutSpan = smoothstep(0.215, 0.255, u) * (1.0 - smoothstep(0.80, 0.90, u)), gutW = smoothstep(0.80, 0.50, e), gut = gutSpan * gutW;
+  float gutSpan = smoothstep(0.215, 0.255, q) * (1.0 - smoothstep(0.80, 0.90, u)), gutW = smoothstep(0.80, 0.50, e), gut = gutSpan * gutW;
   float gran = fbm(vec2(u * 70.0, v * 4.0) + 3.0), grains = noise(vec2(u * 260.0, v * 14.0));
   inner -= gut * (0.30 + 0.20 * (gran - 0.5) + 0.12 * (grains - 0.5)); inner += gutSpan * 0.20 * exp(-v * v * 90.0);
   float gonad = smoothstep(0.30, 0.38, u) * (1.0 - smoothstep(0.70, 0.80, u)) * smoothstep(0.42, 0.62, e) * (1.0 - smoothstep(0.82, 0.95, e));
   inner += gonad * (0.10 - 0.14 * noise(vec2(u * 38.0, v * 8.0 + 9.0)));
-  float corpus = blob(u, 0.060, 0.030) * 0.55 + blob(u, 0.105, 0.032) * (0.85 + 0.30 * pulse), bulb = blob(u, 0.205, 0.028) * (0.95 + 0.18 * pulse);
-  float phar = max(max(corpus, blob(u, 0.158, 0.028) * 0.35), bulb), mask = step(u, 0.235) * smoothstep(0.95, 0.20, e / max(phar, 0.12)) * smoothstep(0.012, 0.04, u);
+  float corpus = blob(q, 0.060, 0.030) * 0.55 + blob(q, 0.105, 0.032) * (0.85 + 0.30 * pulse), bulb = blob(q, 0.205, 0.028) * (0.95 + 0.18 * pulse);
+  float phar = max(max(corpus, blob(q, 0.158, 0.028) * 0.35), bulb), mask = step(q, 0.235) * smoothstep(0.95, 0.20, e / max(phar, 0.12)) * smoothstep(0.012, 0.04, u);
   inner += 0.07 * mask * (1.0 - bulb); inner -= 0.26 * mask * bulb * (1.0 - 0.8 * exp(-pow(e / 0.12, 2.0)));
-  inner += 0.30 * blob(u, 0.205, 0.012) * exp(-pow(e / (0.06 + 0.10 * pulse), 2.0)) * (0.3 + 0.7 * pulse);
-  inner -= 0.10 * mask * (blob(u, 0.058, 0.008) + blob(u, 0.103, 0.008) + blob(u, 0.158, 0.007));
+  inner += 0.30 * blob(q, 0.205, 0.012) * exp(-pow(e / (0.06 + 0.10 * pulse), 2.0)) * (0.3 + 0.7 * pulse);
+  inner -= 0.10 * mask * (blob(q, 0.058, 0.008) + blob(q, 0.103, 0.008) + blob(q, 0.158, 0.007));
   float mouth = blob(u, 0.003, 0.009 + 0.007 * pulse) * (1.0 - smoothstep(0.02 + 0.22 * pulse, 0.12 + 0.56 * pulse, e));
   inner -= mouth * (0.12 + 0.30 * pulse); inner += 0.05 * tailClear;
   float ring = smoothstep(0.86, 0.96, e) * (1.0 - smoothstep(0.985, 1.0, e)), I = mix(inner, 0.22, ring * 0.85);
@@ -179,19 +179,13 @@ let glass = null;
 const gl = () => (glass ||= new Glass());
 
 /* ---------- the looks ---------- */
-const green = () => dot([[0, 'rgba(235,255,225,1)'], [0.16, 'rgba(150,255,140,.95)'], [0.42, 'rgba(70,235,110,.34)'], [1, 'rgba(40,210,100,0)']]);
 const ember = () => dot([[0, 'rgba(255,244,200,1)'], [0.2, 'rgba(255,92,40,.95)'], [0.46, 'rgba(232,38,20,.42)'], [1, 'rgba(220,30,10,0)']]);
 const tint = (r, g, b) => dot([[0, 'rgba(255,255,255,1)'], [0.13, `rgba(${r},${g},${b},1)`], [0.38, `rgba(${r},${g},${b},.3)`], [1, `rgba(${r},${g},${b},0)`]]);
 const kept = {}; const keep = (k, f) => (kept[k] ||= f());
 
-/** 1. A microscope photo: the full worm page's own view, with active cells glowing green on top. */
+/** 1. A microscope photo: just the worm. Its cells are not drawn, but their places are returned so a visitor can point at them. */
 function photo(e) {
-  const { ctx } = e; gl().paintPlate(e, 0); gl().paintBody(e, 0);
-  const spot = cells(e), r = e.scale * 0.011, img = keep('green', green);
-  ctx.globalCompositeOperation = 'lighter';
-  spot.forEach((s, i) => { const up = jump(e, i), a = e.frame.act[i]; const k = room(e, i); stamp(ctx, img, s, r * (0.6 + 1.7 * up) * (0.45 + 0.55 * k), Math.min(1, (0.10 + 0.25 * a + up) * (0.35 + 0.65 * k)) * e.shine); });
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  return spot;
+  gl().paintPlate(e, 0); gl().paintBody(e, 0); return cells(e);
 }
 /** 2. The same body, loose on the page: no plate, a soft shadow, and cells that light up like embers. */
 function real(e) {
@@ -200,8 +194,8 @@ function real(e) {
   gl().paintBody(e, 1, true);
   const r = e.scale * 0.013, img = keep('ember', ember);
   spot.forEach((p, i) => {
-    const up = jump(e, i); ctx.globalAlpha = (0.2 + 0.45 * e.frame.act[i]) * (0.4 + 0.6 * room(e, i)) * e.shine; ctx.fillStyle = '#7a2c10'; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.9, e.scale * 0.0019), 0, 7); ctx.fill();
-    if (up > 0.04) stamp(ctx, img, p, r * (0.6 + 1.4 * up) * (0.5 + 0.5 * room(e, i)), Math.min(1, 0.2 + up) * e.shine);
+    const up = jump(e, i); ctx.globalAlpha = (0.2 + 0.45 * e.frame.act[i]) * (0.4 + 0.6 * room(e, i)); ctx.fillStyle = '#7a2c10'; ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.9, e.scale * 0.0019), 0, 7); ctx.fill();
+    if (up > 0.04) stamp(ctx, img, p, r * (0.6 + 1.4 * up) * (0.5 + 0.5 * room(e, i)), Math.min(1, 0.2 + up));
   });
   ctx.globalAlpha = 1; return spot;
 }
@@ -303,7 +297,7 @@ export function flip() { lights.touched = true; lights.to = lights.to ? 0 : 1; }
 export const LOOKS = {
   alive: { draw: alive, print: true, needsGL: true, fallback: 'pencil', live: true, get dark() { return lights.to === 1; }, get busy() { return lights.t !== lights.to; },
     get now() { return LOOKS[lights.t > 0.5 ? 'glow' : 'pencil']; }, get ink() { return this.now.ink; }, get hot() { return this.now.hot; }, get say() { return this.now.say; } },
-  photo: { draw: photo, print: true, ink: '#0f1c22', hot: '#7dff8a', needsGL: true, say: 'Green cells just jumped.' },
+  photo: { draw: photo, print: true, ink: '#0f1c22', hot: '#7dff8a', needsGL: true, say: 'The worm as a microscope would see it.' },
   real: { draw: real, print: false, ink: '#13302b', hot: '#d42a1c', needsGL: true, say: 'Glowing red cells just jumped.' },
   glow: { draw: glow, print: true, ink: '#fff', hot: '#fff', needsGL: true, say: 'Blue cells sense, yellow ones decide, pink ones move muscles. Sparks follow its real connections, but their timing is for show.' },
   pencil: { draw: pencil, print: true, ink: '#343338', hot: '#d42a1c', needsGL: false, say: 'Red scribbles are cells that just jumped.' },

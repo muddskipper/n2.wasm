@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>This worm has a brain</title>
-<meta name="description" content="A live simulation of a C. elegans worm seen through a microscope. Visitors feed it, fire its neurons and switch the glow on or off. A neuron viewer opens as a full-screen interactive map of all 302 cells and their connections, a connectome explorer with search, circuits and three layouts.">
+<meta name="description" content="A live simulation of a C. elegans worm seen through a microscope. Visitors feed it, fire its neurons, and turn the lights out to see every neuron glow. A neuron viewer opens as a full-screen interactive map of all 302 cells and their connections, a connectome explorer with search, circuits and three layouts.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -15,8 +15,8 @@
     <div class="side"><a class="home" href="../">Henryo.net</a>
       <div><h1>This worm has a brain</h1><p>All 302 neurons of <i>C. elegans</i>, wired from a published map of the real animal and running live in your browser.</p></div>
       <dl><div><dt>Right now</dt><dd data-now>Waking up</dd></div><div><dt>Speed</dt><dd><span data-speed>0.00</span> mm/s</dd></div></dl>
-      <div class="dock"><button class="window" data-do="brain"><canvas aria-hidden="true"></canvas><span>Open the neuron viewer</span></button><button data-do="feed">Feed it</button><button data-do="go">Fire a neuron</button><button data-do="look">Lights out</button><button data-do="pause">Pause</button><button data-do="glow" role="switch" aria-checked="true">Show glow<i></i></button></div></div>
-    <div class="eye stage"><canvas class="worm" role="img" aria-label="Simulated live worm on an agar plate, with its active neurons glowing"></canvas><p class="view" data-view-name>Simulated microscope view</p><p class="bar"><i></i>0.2 mm</p></div>
+      <div class="dock"><button class="window" data-do="brain"><canvas aria-hidden="true"></canvas><span>Open the neuron viewer</span></button><button data-do="feed">Feed it</button><button data-do="go">Fire a neuron</button><button data-do="look">Lights out</button><button data-do="pause">Pause</button></div></div>
+    <div class="eye stage"><canvas class="worm" role="img" aria-label="Simulated live worm on an agar plate"></canvas><p class="view" data-view-name>Simulated microscope view</p><p class="bar"><i></i>0.2 mm</p></div>
   </header>
   <main><div class="w">
     <section class="two"><div><h2>What comes from real worms</h2><ul><li><b>The wiring.</b> Which neurons connect, and with how many synapses, comes from a published map of the real worm.</li><li><b>The crawl.</b> I tuned it to 11 recordings of real worms, then compared it once with 6 I'd held back.</li></ul></div>

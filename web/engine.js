@@ -1,10 +1,12 @@
 // One live worm shared by the page, the button and the viewer. mount() points it at a canvas and a way of drawing it.
 import { Sim } from './sim.js';
-import { axialSpeed, describeMotion, followCamera, shouldRun } from './layout.js';
-import brain from './brain.js';
+import { axialSpeed, describeMotion, shouldRun, trackWorm } from './layout.js';
+import start0 from './brain.js';
+import places from './positions.js';
 import { JOB } from './wiring.js';
 import { LOOKS, easier, flip, gape, ready, wiggle } from './worm-looks.js';
 
+const brain = { ...start0, ...places };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -29,7 +31,7 @@ let frame = { body: Float32Array.from(brain.body), act: Float32Array.from(brain.
 const mean = Float32Array.from(brain.act), track = [], fired = [];
 const PATCH = 224, food = { on: false, x: 0, y: 0, left: 1, seen: false, crumbs: [], away: 0, uneaten: new Float32Array(PATCH * PATCH).fill(1), mask: new Uint8Array(PATCH * PATCH).fill(255), side: PATCH, rev: 0, bites: 0 }, CRUMBS = 72;
 const mouth = { at: null, phase: 0, ms: 0 };
-let cam = centre(frame.body), angle = 0;
+let cam = centre(frame.body), angle = 0, zoom = 1;
 const motion = { at: null, ms: 0, speed: 0, known: false };
 
 /* ---------- brain recording: 302 rows, 240 columns, 20 seconds ---------- */
@@ -65,7 +67,7 @@ export function start() {
 /** v: { canvas, stage, look, fill, tilt, at:[x,y] (0..1), onStatus, tape } */
 export function mount(v) {
   V?.off.abort(); V?.ro.disconnect(); V?.io.disconnect(); const off = new AbortController(), on = (el, t, f) => el.addEventListener(t, f, { signal: off.signal });
-  V = { ...v, off, ctx: v.canvas.getContext('2d'), W: 1, H: 1, scale: 1, mid: { x: 0, y: 0 }, target: 0, hover: null, spot: [], name: v.look };
+  V = { ...v, off, ctx: v.canvas.getContext('2d'), W: 1, H: 1, scale: 1, base: 1, mid: { x: 0, y: 0 }, target: 0, hover: null, spot: [], name: v.look };
   const me = V; setLook(v.look);
   me.ro = new ResizeObserver(size); me.ro.observe(v.canvas); size(); angle = me.target - heading(frame.body);
   me.io = new IntersectionObserver((e) => { if (V === me) onScreen = e[e.length - 1].isIntersecting; }); me.io.observe(v.stage); onScreen = true;
@@ -88,15 +90,13 @@ export function mount(v) {
 export function setLook(name) { V.name = LOOKS[name] && ready(LOOKS[name]) ? name : 'pencil'; frameMs = 30; cost = 0; eased = performance.now(); }
 export const lightsOut = () => LOOKS.alive.dark;
 export { flip };
-let marked = -1, glowing = true, shine = 1;
+let marked = -1;
 /** Shows or hides the lit-up neurons on the realistic worm. */
-export function setGlow(on) { glowing = on; }
-export const glowOn = () => glowing;
 export const isPaused = () => paused;
 export function toggle(p = !paused) { paused = p; }
 export function fire(list) { start(); if (paused) toggle(false); for (const i of list) { sim.send?.({ type: 'stimulate', index: i }); fired.push({ i, t: performance.now(), tag: list.length < 3 && V.W > 400 }); } }
 export const fireNamed = (...n) => fire(n.map((x) => names.indexOf(x)));
-export function feed() { const h = heading(frame.body) + (Math.random() - 0.5) * 1.2, b = frame.body; drop(b[0] + 0.42 * Math.cos(h), b[24] + 0.42 * Math.sin(h)); }
+export function feed() { const h = heading(frame.body) + (Math.random() - 0.5) * 1.2, b = frame.body; drop(b[0] + 0.38 * Math.cos(h), b[24] + 0.38 * Math.sin(h)); }
 function drop(x, y) {
   Object.assign(food, { x, y, on: true, left: 1, seen: false, served: false, away: 0, bites: 0, rev: food.rev + 1, crumbs: Array.from({ length: CRUMBS }, (_, k) => { const r = 0.21 * Math.sqrt((k + 0.5) / CRUMBS), a = k * 2.39996; return { k, x: x + r * Math.cos(a) + 0.02 * (hash(k, 1) - 0.5), y: y + r * Math.sin(a) + 0.02 * (hash(k, 2) - 0.5) }; }) });
   food.uneaten.fill(1); food.mask.fill(255);
@@ -134,14 +134,14 @@ function size() {
   const c = V.canvas, d = V.d = Math.min(devicePixelRatio || 1, 1.5), W = V.W = c.clientWidth || 1, H = V.H = c.clientHeight || 1;
   c.width = Math.round(W * d); c.height = Math.round(H * d); V.ctx.setTransform(d, 0, 0, d, 0, 0);
   const tall = W < 700 && H > W * 0.8, f = V.fill || 0.66;
-  V.scale = tall ? Math.min(W * 1.0, H * 0.8) : Math.min(W * f, H * (V.fillH || 1.7));
+  V.base = tall ? Math.min(W * 1.0, H * 0.8) : Math.min(W * f, H * (V.fillH || 1.7)); V.scale = V.base * zoom;
   V.target = tall ? -0.95 : V.tilt ?? -0.1; const at = (tall && V.atPhone) || V.at || [0.5, 0.5]; V.mid = { x: W * at[0], y: H * at[1] };
 }
 function draw() {
   const { ctx, W, H, mid, scale } = V, look = LOOKS[V.name], spin = [Math.cos(angle), Math.sin(angle)];
   const toScreen = (x, y) => { const dx = (x - cam.x) * scale, dy = (y - cam.y) * scale; return [mid.x + dx * spin[0] - dy * spin[1], mid.y + dx * spin[1] + dy * spin[0]]; };
-  ctx.clearRect(0, 0, W, H); shine += ((glowing ? 1 : 0) - shine) * 0.2; if (Math.abs(shine - glowing) < 0.01) shine = glowing ? 1 : 0;
-  V.spot = look.draw({ shine, calm: calm.matches, running: !paused && !!sim?.latest, ctx, W, H, d: V.d, scale, spin, angle, cam, mid, frame, food, track, toScreen, along, halfWidth, brain, mean });
+  ctx.clearRect(0, 0, W, H);
+  V.spot = look.draw({ calm: calm.matches, running: !paused && !!sim?.latest, ctx, W, H, d: V.d, scale, spin, angle, cam, mid, frame, food, track, toScreen, along, halfWidth, brain, mean });
   const ink = look.ink, now = performance.now(), font = getComputedStyle(V.canvas).fontFamily;
   const tag = (text, x, y) => { ctx.font = `600 15px ${font}`; const w = ctx.measureText(text).width + 20; x = Math.max(6, Math.min(W - w - 6, x)); y = Math.max(6, y); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(x, y, w, 28, 5); ctx.fill(); ctx.fillStyle = '#10191c'; ctx.fillText(text, x + 10, y + 19); };
   for (let k = fired.length - 1; k >= 0; k--) { const q = fired[k], t = (now - q.t) / 1600; if (t > 1) { fired.splice(k, 1); continue; } const [x, y] = V.spot[q.i]; ctx.globalAlpha = 1 - t; ctx.strokeStyle = ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 8 + 46 * (1 - (1 - t) ** 3), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; if (q.tag) tag(`${names[q.i]} fired`, x - 40, y - 56); }
@@ -150,8 +150,9 @@ function draw() {
   if (V.tape) { const t = V.tape, c = t.getContext('2d'); if (t.width !== 960) { t.width = 960; t.height = 604; } c.imageSmoothingEnabled = false; c.clearRect(0, 0, 960, 604); for (const [a, n, y, h] of BANDS) c.drawImage(tape, 0, a, 240, n, 0, y * 604, 960, h * 604); if (V.row >= 0) { const [y, h] = yOf(order.indexOf(V.row)); c.fillStyle = '#0c1030'; c.fillRect(0, y * 604 - 2, 960, 2); c.fillRect(0, (y + h) * 604, 960, 2); } }
 }
 function advance(dt) {
-  const c = centre(frame.body), k = food.on ? 0.3 * Math.min(1, 1.1 / (Math.hypot(food.x - c.x, food.y - c.y) || 1)) : 0;
-  cam = followCamera(cam, { x: c.x + k * (food.x - c.x), y: c.y + k * (food.y - c.y) }, dt, food.on ? 2 : 3);
+  const c = centre(frame.body); cam = trackWorm(cam, c, dt);
+  const sees = Math.min(V.W, V.H) / 2 / V.base, needs = food.on ? Math.hypot(food.x - c.x, food.y - c.y) + 0.22 : 0; // with food out, step back until both fit
+  zoom += (Math.min(1, Math.max(0.62, sees / (needs || sees))) - zoom) * (1 - Math.exp(-dt * 1.8)); V.scale = V.base * zoom;
   angle += wrap(V.target - heading(frame.body) - angle) * (1 - Math.exp(-dt / 2.5));
   for (let i = 0; i < 302; i++) mean[i] += (frame.act[i] - mean[i]) * (1 - Math.exp(-dt / 2));
   const t = track[track.length - 1], p = along(frame.body, 0.96);
@@ -167,7 +168,7 @@ function loop(now) {
   requestAnimationFrame(loop); const gap = now - last; if (!V || gap < frameMs) return; last = now;
   if (shouldRun({ userPaused: paused, tabHidden: document.hidden, onScreen })) {
     pending = Math.min(pending + gap, 250); if (sim.ready && sim.tick(pending, 1)) pending = 0;
-    if (sim.latest) { frame = sim.latest; if (!seen) { seen = true; mean.set(frame.act); cam = centre(frame.body); angle = V.target - heading(frame.body); track.length = 0; } advance(Math.min(gap, 100) / 1000); }
+    if (sim.latest) { frame = sim.latest; if (!seen) { seen = true; mean.set(frame.act); cam = centre(frame.body); angle = V.target - heading(frame.body); track.length = 0; } advance(Math.min(gap, 250) / 1000); }
   } else pending = 0;
   if (!onScreen || document.hidden) return;
   const t0 = performance.now(); draw(); cost += (performance.now() - t0 - cost) * 0.1;
@@ -184,4 +185,4 @@ export const jump = (i) => Math.min(1, Math.max(0, (frame.act[i] - mean[i]) * 2.
 export function mark(i) { marked = i; }
 export const silenced = new Set();
 export function silence(i, on) { on ? silenced.add(i) : silenced.delete(i); sim.send?.({ type: 'ablate', index: i, on }); }
-export const debug = { food, get cost() { return [cost, frameMs]; }, get frame() { return frame; }, get sim() { return sim; } };
+export const debug = { food, get cost() { return [cost, frameMs]; }, get camera() { return { x: cam.x, y: cam.y, zoom, scale: V.scale, worm: centre(frame.body) }; }, get frame() { return frame; }, get sim() { return sim; } };

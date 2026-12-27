@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { axialSpeed, describeMotion, followCamera, fitCanvas } from '../layout.js';
+import { axialSpeed, describeMotion, followCamera, fitCanvas, trackWorm } from '../layout.js';
 
 test('camera_never_loses_worm', () => {
   let cam = { x: 0, y: 0 };
@@ -67,4 +67,15 @@ test('axial speed is positive toward the head, and the motion is described in wo
   assert.equal(describeMotion(-0.15, false), 'Backing up');
   assert.equal(describeMotion(0.001, false), 'Paused in place');
   assert.equal(describeMotion(0.05, true), 'Eating');
+});
+
+test('the camera stays on a crawling worm instead of trailing it, at any frame rate', () => {
+  for (const fps of [15, 30, 60]) {
+    let cam = { x: 0, y: 0 }, worst = 0;
+    for (let k = 1; k <= 20 * fps; k++) {
+      const t = k / fps, worm = { x: 0.2 * t, y: 0.01 * Math.sin(2 * Math.PI * 0.3 * t) };
+      cam = trackWorm(cam, worm, 1 / fps); if (t > 5) worst = Math.max(worst, Math.hypot(cam.x - worm.x, cam.y - worm.y));
+    }
+    assert.ok(worst < 0.012, `${fps} fps: ${worst} body lengths off`);
+  }
 });
