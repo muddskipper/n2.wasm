@@ -39,7 +39,7 @@ The wiring is the whole-animal hermaphrodite connectome from Cook et al. [1], pu
 | Neuromuscular junctions (neuron to segment-side) | | 690 |
 | Body-wall muscle segments | $K$ | 24, each dorsal and ventral |
 
-The body-wall muscles (dBWM and vBWM 1 to 24, left and right) are folded into $K = 24$ segments with one dorsal and one ventral group each, so 48 muscle groups. Soma coordinates come from the OpenWorm NeuroML cell files, and only the wiring map uses them.
+The body-wall muscles (dBWM and vBWM 1 to 24, left and right) are folded into $K = 24$ segments with one dorsal and one ventral group each, so 48 muscle groups. Soma coordinates come from the OpenWorm NeuroML cell files, and only the drawing uses them.
 
 **Signs are assumed, not measured.** The data gives structure, not polarity. So every neuron is excitatory except a documented GABAergic set (DD, VD, RME, AVL, DVB, RIS) [10]. Real synapses also use glutamate receptors of both signs plus neuropeptides, and none of that is in the data. That makes 276 neurons excitatory by assumption and 26 inhibitory by evidence, and the assumption is certainly wrong for some of the 276. The only other signs I set by hand are between the command neurons (Section 3.3) and from the touch cells (Section 5). Two groups of strengths are also changed by hand or by a fit instead of following the synapse counts: those command connections, and the gap junctions from the front touch cells to AVD, which are set to 26 times their wired strength.
 
@@ -179,7 +179,7 @@ $$
 
 **Honest note.** This signal is real, but I could not show that it steers the worm. Against a food-blind twin with the same start, following food through the wiring alone was not distinguishable from chance. What gets the worm to the food is a steering shortcut: the neck is bent by $-60$ times the relative difference in food concentration between the two sides of the nose, fading over the first few segments like Eq. 14.
 
-**Eating.** The worm eats while its head tip is inside the lawn core (0.32 BL) and it isn't backing away, and one lawn lasts 45 s of continuous feeding. The lawn on screen shrinks, loses its yellowish colour and fades to a dull grey patch as it's eaten, and when it's gone the chemotaxis signal goes with it. While it feeds, the pharynx pumps at about 3.5 Hz, versus about 0.7 Hz off food, which matches the order of magnitude seen in real worms [21]. Both pumping rates are set by hand; no neuron drives them.
+**Eating.** The worm eats while its head tip is inside the lawn core (0.32 BL) and it isn't backing away, and one lawn lasts 45 s of continuous feeding. On screen the worm leaves a soft-edged path through the food (Section 10). The path is drawn by the page: the simulation itself only keeps one number, how much of the whole lawn is left, and when that runs out the food disappears and the chemotaxis signal goes with it. While it feeds, the pharynx pumps at about 3.5 Hz, versus about 0.7 Hz off food, which matches the order of magnitude seen in real worms [21]. Both pumping rates are set by hand; no neuron drives them.
 
 ### 5.1 Thermotaxis
 
@@ -357,7 +357,7 @@ The numbers are the lowest net forward movement in any 3 s, in body lengths, for
 
 **Problems with the sources.** Experiments 1 to 10 fire neurons, but the paper most of them cite, Chalfie 1985 [35], describes killing them, so the light-activation papers above are the better source. Experiment 7 was recorded with Gray 2005 [12] and Piggott 2011 [36], which is a mistake: both found that killing RIM *increases* reversals, and Piggott found that silencing RIM triggers them. Kumar 2023 [31] does support what the check expects. RIM's role is disputed. Experiment 11's "cannot back up" fits killing AVA and AVD together better than killing AVA alone. I left the checks as they are and corrected the sources here.
 
-## 8. Observables in the stats drawer
+## 8. What the code measures
 
 - **Gait frequency**: zero crossings of mid-body curvature, re-estimated over whole periods.
 - **Speed**: signed displacement of the body centre along the head direction over a 10 s window (three periods of a 0.3 Hz crawl), $v=\Delta r_c\cdot\hat u_h/\Delta t$.
@@ -366,11 +366,9 @@ The numbers are the lowest net forward movement in any 3 s, in body lengths, for
 - Group-mean voltages (sensory, inter, motor), AVA and AVB voltage, active-neuron count, body length, path length, distance to food, dorsal and ventral drive.
 - Performance: frame time (mean, p99, max), neural steps per second, achieved speed, worker busy fraction.
 
-The drawer opens with **D** or from *More controls* on the page. Its **Tunings** section has every live parameter with a one-line explanation, the behavioural presets, a **Reset tunings** button, the neural step size and the fast-math switch.
-
 ## 9. Behavioural presets
 
-Presets scale the baseline tuning. They're biologically motivated, not fitted: well-fed worms dwell and starved ones roam [15]. They were chosen for an earlier version of the worm, and they don't all do what their names promise. The last column is the mean of two 60 s runs each.
+These live in the code; the page has no button for them. Presets scale the baseline tuning. They're biologically motivated, not fitted: well-fed worms dwell and starved ones roam [15]. They were chosen for an earlier version of the worm, and they don't all do what their names promise. The last column is the mean of two 60 s runs each.
 
 | Preset | Changes (relative to baseline) | What it does here |
 |---|---|---|
@@ -380,13 +378,13 @@ Presets scale the baseline tuning. They're biologically motivated, not fitted: w
 | Excited | muscle $\times0.8$, noise $\times1.3$, AVB drive $\times1.8$, $\tau_m\times0.55$, touch $\times1.3$ | quicker bends (0.36 Hz), no faster, 0.12 BL/s |
 | Exhausted | muscle $\times0.5$, noise $\times0.5$, AVB drive $\times0.45$, $\tau_m\times1.6$ | hardly moves, 0.01 BL/s |
 
-The food gain only changes the smell signal that I could not show steers the worm (Section 5), so "starved" does not find food better. Every value is also kept inside its slider's range, which caps noise at 3 pA and touch at 60 pA.
+The food gain only changes the smell signal that I could not show steers the worm (Section 5), so "starved" does not find food better. Every value is also kept inside a fixed range, which caps noise at 3 pA and touch at 60 pA.
 
-**Fast math.** One switch swaps the exact exponential and sigmoid of Eqs. 2 and 4 for quick polynomial approximations, about 6 per cent faster in the SIMD build when I last measured. The approximation is accurate to about $10^{-7}$ and `core/tests/fastmath_speed.rs` checks that the gait matches the exact math, so it's on by default; untick it in the drawer to compare.
+**Fast math.** One switch swaps the exact exponential and sigmoid of Eqs. 2 and 4 for quick polynomial approximations, about 6 per cent faster in the SIMD build when I last measured. The approximation is accurate to about $10^{-7}$ and `core/tests/fastmath_speed.rs` checks that the gait matches the exact math, so it's on by default.
 
 ## 10. What you're looking at
 
-**Microscope view (WebGL2).** The look is matched to real brightfield footage of worms on agar: a cool blue-grey field, softly mottled gel with dark debris, and a translucent grey-olive worm. Pass 1 draws the agar and the lawn as pure functions of world position, so there are no texture seams however far the worm wanders, plus the temperature field as isotherms every 1 °C (your cultivation temperature emphasised) with a warm or cool tint. Pass 2 draws the worm as a width-profiled triangle strip along a Catmull-Rom spline [18] through the 24 segment midpoints plus a virtual point half a segment past each end, extrapolated to second order from the end differences:
+**Microscope view (WebGL2).** The look is matched to real brightfield footage of worms on agar: a cool blue-grey field, softly mottled gel with dark debris, and a translucent grey-olive worm. Pass 1 draws the agar and the lawn as pure functions of world position, so there are no texture seams however far the worm wanders. Pass 2 draws the worm as a width-profiled triangle strip along a Catmull-Rom spline [18] through the 24 segment midpoints plus a virtual point half a segment past each end, extrapolated to second order from the end differences:
 
 $$
 x_{\mathrm{tip}} \;=\; x_0+\tfrac12\,(x_0-x_1)+\tfrac38\,(x_0-2x_1+x_2),
@@ -397,36 +395,38 @@ so the strip reaches the real head and tail tips and the end curvature carries o
 
 **Organs and motion.** The worm shader paints what you'd see through a scope: the buccal slit and lips at the tip, the pharynx (procorpus, metacorpus bulb, isthmus and the dark terminal bulb with its grinder), a dark granular intestine around a light central lumen, and gonad arms at the sides. The pharynx pumps on the same clock as the simulation's feeding state (Section 5): the bulbs swell, the grinder flashes open, and the lips part on every pump, faster inside a lawn. There's also a small, purely visual head-only wobble (two sines at 1.35 and 2.3 Hz, at most 0.016 BL) for the fast nose probing that 24 links can't show.
 
-**Muscle cells.** Tick *Show muscles* and each of the 24 segments gets a dorsal and a ventral cell along the body wall. A cell lights up orange when it's the active side of its pair, and shows two converging chevrons because an active muscle cell shortens. It's drawn straight from the simulated muscle activation $m_p$ (Eq. 6), normalised to its recent peak.
-
-**Zoom and scale bar.** The view zooms 0.5 to 8 times, drifting toward the head when you zoom in deep. A 1-2-5 scale bar is recomputed every frame from the pixel length of one body length, calling an adult 1 mm. The last pass adds only a faint lens dust, a soft edge halo and a fine static grain, and I took out the animated grain that read as scanlines.
-
-**Stereoscopy.** The scene is rendered twice, side by side, like a dissecting scope. The right eye's view is on the left, so you cross your eyes to fuse it. A point at height $h$ above the plate shifts horizontally by
+**The eaten path.** Food only goes where the mouth is, and only while it is open. The mouth opens and shuts with the pumping phase $p$ (0 to 1 in each pump):
 
 $$
-\Delta x_{\mathrm{eye}}\;=\;\pm\,0.3\,h\quad(\text{body lengths}),
+g(p)=\min\!\Big(1,\;e^{-((p-0.12)/0.07)^2}+0.35\,e^{-((p-0.28)/0.14)^2}\Big),
 \tag{16}
 $$
 
-opposite signs for the two eyes. The plate is $h=0$, the lawn $h=0.03$, the worm $h=0.14$, so the worm floats above the plate.
-
-**Neural recording.** The strip beside the plate shows how active nine groups of neurons are, from 0 to 1, over the last 20 seconds. Below it, the body-bend strip shows curvature from head to tail over the same time: stripes slope one way when the wave runs head to tail and the other way when it runs tail to head.
-
-**Connectome wiring diagram.** A flat circuit diagram: neurons sit in three rows (sensory on top, interneurons in the middle, motor neurons at the bottom), ordered head to tail by soma position, with overlapping neurons nudged apart so each stays visible. Synapses are curved wires that brighten with the presynaptic neuron's activity, and neurons are drawn as translucent additive glows. The network sits depolarised, so glow follows each neuron's change from its own slow baseline $\bar V_i$ (like $\Delta F/F$ in calcium imaging) plus a small absolute term:
+and each open moment thins the food left, $F$, around the mouth at $r_m$:
 
 $$
-\mathrm{glow}_i=\mathrm{clip}\!\Big(0.2\,\frac{V_i-V_{\mathrm{rest}}}{V_{\max}-V_{\mathrm{rest}}}+\frac{V_i-\bar V_i}{15\ \mathrm{mV}},\,0,\,1\Big),\qquad \tau_{\bar V}\,\dot{\bar V}_i=V_i-\bar V_i,\ \ \tau_{\bar V}=2\ \mathrm{s}.
+F(r)\;\leftarrow\;F(r)\,\exp\!\Big(-2.7\,g(p)\,\Delta p\;e^{-\lvert r-r_m\rvert^2/\rho^2}\Big),\qquad \rho=0.029\ \mathrm{BL},
 \tag{17}
 $$
 
-The **simplify slider** merges neighbouring neurons of the same type (sensory, inter, motor) by leader clustering on soma position. A neuron joins the nearest node within radius $\rho$, and each node sits at the vector average of its members:
+so one bite barely shows, a few in the same place clear it, and the edges fade out instead of stopping at a line. The bite size and strength were set by eye. This is only a picture: it does not change how the simulated worm smells or eats.
+
+**Lights out.** The same live worm with its cells coloured by job: blue senses, yellow decides, pink moves muscles. A cell glows by how far its activation $a_i$ jumps above its own running average $\bar a_i$ (like $\Delta F/F$ in calcium imaging):
 
 $$
-c_n=\frac{1}{\lvert M_n\rvert}\sum_{i\in M_n}p_i .
+\mathrm{glow}_i=\mathrm{clip}\big(2.2\,(a_i-\bar a_i),\,0,\,1\big),\qquad \tau\,\dot{\bar a}_i=a_i-\bar a_i,\ \ \tau=2\ \mathrm{s}.
 \tag{18}
 $$
 
-Edges are aggregated between nodes (orange arrows excitatory, blue bars inhibitory, green dashes gap junctions, after the circuit diagrams in the literature). Callout flags name the key circuit neurons, hovering opens a magnifier and lights the neuron's edges, clicking focuses the camera on it (click elsewhere or hit Esc to reset), and buttons under the map fire or silence it so you can see what breaks. Double-click resets the view.
+The green cells in the microscope view and the cells in the neuron viewer use the same number.
+
+**The neuron viewer.** All 302 neurons and their 4,684 connections (3,604 chemical ones, leaving out cells that connect to themselves, and 1,080 gap junctions), with three ways to lay them out:
+
+- *By job* puts sensory, inter and motor neurons in three groups, with the best connected cells in the middle of each.
+- *In the body* is the live worm in 3D. Cells keep their real order from head to tail, but I stretched the crowded head so you can tell them apart, drew the body 1.9 times fatter, and bundled the long wires along the belly, near where the real nerve cord runs. The flat simulation gives the bends; the depth comes from published cell positions.
+- *By connection* pulls strongly connected cells together. The throat's 20 neurons end up in a clump of their own, because in this wiring map only two gap junctions join them to the rest.
+
+When a cell jumps, a pulse runs out along its real connections. **The wires are the real ones, but the pulse's speed is for show.** *Fire it* pushes 100 pA into that cell for 0.4 s, and *Silence it* switches the cell off, both in the running simulation. *Merge twins* draws each class of matching cells as one.
 
 ## 11. Performance
 
@@ -441,7 +441,7 @@ At the 0.1 ms reference step, real time is 10,000 steps per second, so the max t
 
 (One run each on my PC, 2026-12-25. An earlier, simpler version was 20 to 40 per cent faster; `docs/perf.md` keeps those numbers.)
 
-**Step size.** Because the update is exponential Euler I could just try bigger steps (`bench dtstudy`). The gait barely cares, so the browser now defaults to 0.25 ms and uses 0.5 ms above 10 times speed, and the speed slider goes up to 60 times.
+**Step size.** Because the update is exponential Euler I could just try bigger steps (`bench dtstudy`). The gait barely cares, so the browser now defaults to 0.25 ms and uses 0.5 ms above 10 times speed, and the code can run up to 60 times speed.
 
 | Step | Hz | Speed (BL/s) | Wavelength (BL) | Native max timescale |
 |---|---|---|---|---|
@@ -456,7 +456,7 @@ The step is dominated by sparse gathers (about 5,800 multiply-adds) plus a per-n
 ## 12. Implementation
 
 - `core/src/neurons.rs` network kernel, `body.rs` physics, `world.rs` worm, sensing, feeding, thermal field and metrics, `metrics.rs` gait estimators, `fastmath.rs` optional polynomial exponential.
-- `wasm/src/lib.rs` the C-ABI exports (no wasm-bindgen), `web/worker.js` the simulation worker, `web/render/` the microscope renderer, `web/map.js` the wiring map, `web/drawer.js` the stats drawer and Tunings.
+- `wasm/src/lib.rs` the C-ABI exports (no wasm-bindgen), `web/worker.js` the simulation worker, `web/engine.js` the live worm and `web/worm-looks.js` how it is drawn, `web/viewer.js` the neuron viewer.
 - `bench/` native benchmarks, probes and the tuner, `tools/` the data builder, headless-Chrome checks, and this page's builder (`tools/build_about.mjs`, which renders the LaTeX with KaTeX at build time).
 
 ## 13. Where I want to take it

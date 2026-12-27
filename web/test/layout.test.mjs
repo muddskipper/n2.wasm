@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { followCamera, fitCanvas } from '../layout.js';
+import { axialSpeed, describeMotion, followCamera, fitCanvas } from '../layout.js';
 
 test('camera_never_loses_worm', () => {
   let cam = { x: 0, y: 0 };
@@ -59,4 +59,12 @@ test('stereoShift: raised things shift opposite ways per eye, the plate plane do
   assert.equal(stereoShift(0, 0.04), -stereoShift(1, 0.04));
   assert.ok(Math.abs(stereoShift(1, 0.04)) > 0);
   assert.ok(Math.abs(stereoShift(1, 0.08)) > Math.abs(stereoShift(1, 0.04)));
+});
+test('axial speed is positive toward the head, and the motion is described in words', () => {
+  assert.ok(Math.abs(axialSpeed({ x: 0, y: 0 }, { x: 0.1, y: 0 }, { x: 0.6, y: 0 }, 0.5) - 0.2) < 1e-9);
+  assert.ok(axialSpeed({ x: 0, y: 0 }, { x: -0.1, y: 0 }, { x: 0.4, y: 0 }, 0.5) < 0);
+  assert.equal(describeMotion(0.15, false), 'Crawling forward');
+  assert.equal(describeMotion(-0.15, false), 'Backing up');
+  assert.equal(describeMotion(0.001, false), 'Paused in place');
+  assert.equal(describeMotion(0.05, true), 'Eating');
 });

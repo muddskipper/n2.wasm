@@ -1,6 +1,6 @@
 # C. elegans connectome, running live in the browser
 
-A simulation of the 302-neuron nervous system of the worm *C. elegans*, wired from Cook et al. 2019, driving a crawling worm on a 2D plate. The core is Rust compiled to WebAssembly and run in a Web Worker. The page draws the worm with WebGL2 and has a wiring map where you can click a neuron to fire or silence it. Built with Claude Code.
+A simulation of the 302-neuron nervous system of the worm *C. elegans*, wired from Cook et al. 2019, driving a crawling worm on a 2D plate. The core is Rust compiled to WebAssembly and run in a Web Worker. The page draws the worm with WebGL2 and has a full-screen neuron viewer where you can click any neuron to fire or silence it. Built with Claude Code.
 
 ## Score
 
@@ -38,7 +38,7 @@ Expect some failures. They are known and left as they are:
 
 - Core tests: 49 pass, 1 fails (`stimulating_a_neuron_fires_it`).
 - Core tests on the page's worm: 46 pass, 4 fail (that one, two food-sensing tests and `larger_steps_keep_the_gait`).
-- Page tests: 86 pass, 2 fail (the crawl check on seeds 1 and 2, once for each build).
+- Page tests: 48 pass, 2 fail (the crawl check on seeds 1 and 2, once for each build).
 - Published experiments: 6 of 14 pass, with the caveat under Score.
 
 ## Folder map
@@ -47,9 +47,9 @@ Expect some failures. They are known and left as they are:
 |---|---|
 | `core/` | The simulation: neurons, wiring, muscles, body, plate, behaviour. `core/data/` has the wiring and the tuned settings |
 | `wasm/` | The layer that exposes the core to the browser |
-| `web/` | The page: drawing, wiring map, controls, tests. `web/about.html` is generated from `docs/how-it-works.md` |
+| `web/` | The page: the live worm (`engine.js`, `worm-looks.js`), the neuron viewer (`viewer.js`), tests. `web/about.html` is generated from `docs/how-it-works.md` |
 | `bench/` | Command-line experiments, including the 14 published ones |
-| `tools/` | Scripts that build the wiring file, fetch the recordings and measure worms. `tools/raw/SOURCES.md` lists data sources |
+| `tools/` | Scripts that build the wiring file and the viewer's copy of it (`build_connections.py`), fetch the recordings and measure worms. `tools/raw/SOURCES.md` lists data sources |
 | `docs/` | The technical write-up and speed notes |
 | `scripts/` | Build and local server |
 

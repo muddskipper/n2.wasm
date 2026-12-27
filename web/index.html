@@ -1,158 +1,42 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A simulated C. elegans, driven by its connectome</title>
-<meta name="description" content="A 302-neuron C. elegans simulation that runs in the browser: real wiring, a crawling body, and a live neural recording.">
-<link rel="icon" href="data:,">
+<title>This worm has a brain</title>
+<meta name="description" content="A live simulation of a C. elegans worm seen through a microscope. Visitors feed it, fire its neurons and switch the glow on or off. A neuron viewer opens as a full-screen interactive map of all 302 cells and their connections, a connectome explorer with search, circuits and three layouts.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap">
 <link rel="stylesheet" href="style.css">
-<!-- fetch every module at once instead of discovering them one import at a time -->
-<link rel="modulepreload" href="main.js">
-<link rel="modulepreload" href="sim.js">
-<link rel="modulepreload" href="map.js">
-<link rel="modulepreload" href="rig.js">
-<link rel="modulepreload" href="drawer.js">
-<link rel="modulepreload" href="metrics.js">
-<link rel="modulepreload" href="layout.js">
-<link rel="modulepreload" href="recorder.js">
-<link rel="modulepreload" href="render/gl.js">
-<link rel="modulepreload" href="render/shaders.js">
-<link rel="modulepreload" href="render/geometry.js">
 </head>
-<body class="map-hidden">
-<main id="stage">
-  <canvas id="view" role="img" aria-label="Simulated worm on an agar plate, seen through a dissecting microscope"></canvas>
-  <div id="iso"></div>
-  <p id="plateHint">Tap the plate to drop food</p>
-  <div id="zoom">
-    <button id="zoomIn" aria-label="Zoom in">+</button>
-    <button id="zoomReset" aria-label="Reset zoom">1x</button>
-    <button id="zoomOut" aria-label="Zoom out">&minus;</button>
-  </div>
-  <div class="scalebar" id="sb0"><i></i><b></b></div>
-  <div class="scalebar" id="sb1" hidden><i></i><b></b></div>
-  <div id="hud" hidden></div>
-  <div id="drawer" hidden></div>
-</main>
-<canvas id="rig" aria-hidden="true"></canvas>
-
-<aside id="side">
-  <header>
-    <h1>A worm driven by its own wiring diagram</h1>
-    <p>A model of all 302 neurons of <em>C.&nbsp;elegans</em>, joined by the animal's mapped connections, moves this body. Some behaviors get <a href="#honest">help</a>. <a href="about.html">How it works</a></p>
+<body>
+<div id="root">
+  <header class="first">
+    <div class="side"><a class="home" href="../">Henryo.net</a>
+      <div><h1>This worm has a brain</h1><p>All 302 neurons, wired from a published map of the real animal, running live in your browser.</p></div>
+      <dl><div><dt>Right now</dt><dd data-now>Waking up</dd></div><div><dt>Speed</dt><dd><span data-speed>0.00</span> mm/s</dd></div></dl>
+      <div class="dock"><button class="window" data-do="brain"><canvas aria-hidden="true"></canvas><span>Open the neuron viewer</span></button><button data-do="feed">Feed it</button><button data-do="go">Fire a neuron</button><button data-do="look">Lights out</button><button data-do="pause">Pause</button><button data-do="glow" role="switch" aria-checked="true">Show glow<i></i></button></div></div>
+    <div class="eye stage"><canvas class="worm" role="img" aria-label="Live worm on an agar plate through a microscope, active neurons in green"></canvas><p class="view" data-view-name>Microscope view, simulated</p><p class="bar"><i></i>0.2 mm</p></div>
   </header>
+  <main><div class="w">
+    <section class="two"><div><h2>What's real</h2><ul><li><b>The wiring.</b> Which neurons connect, and with how many synapses, comes from a published map of the real worm.</li><li><b>The crawl.</b> I tuned it to 11 recordings of real worms, then compared it once with 6 I'd held back.</li></ul></div>
+    <div><h2>What I faked</h2><ul><li><b>Its choices.</b> The pauses, turns and steering toward food are my own code, not its brain.</li><li><b>The gaps.</b> The map doesn't say which connections excite and which calm, so most of that is assumed.</li></ul></div></section>
+    <p class="plain">One of the things I couldn't get working was the reversal response.</p>
+    <p class="links"><a href="about.html">How it works, and the 14 experiments I tested it on</a><a href="https://github.com/muddskipper/n2.wasm">Read the source code</a></p>
+    <p class="fine">Wiring: Cook et al. 2019, through OpenWorm (<a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">MIT</a>, <a href="vendor/openworm/LICENSE-c302.txt">MIT</a>). Recordings: Schafer lab, Open Worm Movement Database (CC BY 4.0), resampled and scaled. Built with Claude Code. Signals in the viewer follow real connections when a cell in the simulation jumps, but their speed is for show. Its body view stretches the crowded head, draws the worm fatter and bundles the wires along the belly.</p>
+  </div></main>
+</div>
 
-  <section id="now" aria-label="What the worm is doing">
-    <p id="state">Starting…</p>
-    <p id="stateDetail"></p>
-    <button id="playBtn" aria-pressed="false">Pause</button>
-  </section>
-
-  <section id="controls" aria-label="Experiments">
-    <div class="row">
-      <button id="dropFood">Drop food nearby</button>
-      <button id="clearFood" hidden>Remove food</button>
-    </div>
-    <label class="check"><input id="thermal" type="checkbox"> Make the plate warmer to the right</label>
-    <div id="tcRow" hidden>
-      <label class="slide">Worm prefers <input id="tc" type="range" min="15" max="25" step="0.1" value="20"> <output id="tcOut">20.0 °C</output></label>
-      <p id="tempRead" class="note"></p>
-    </div>
-  </section>
-
-  <section id="recording">
-    <h2>Neural recording</h2>
-    <p class="note">Darker means more active. Press a name to stimulate those cells.</p>
-    <div class="strip"><div id="rows"></div><canvas id="recAct" role="img" aria-label="Activity of nine neuron types over the last 20 seconds"></canvas></div>
-    <h2>Body bends</h2>
-    <p class="note">Each stripe is one bend travelling along the body. Stripes slope down when it crawls forward and up when it backs up.</p>
-    <div class="strip"><div id="ends"><span>head</span><span>tail</span></div><canvas id="recBend" role="img" aria-label="Bending of the body from head to tail over the last 20 seconds"></canvas></div>
-    <div class="axis"><span>20 s ago</span><span>now</span></div>
-    <button id="fsBtn">Open the wiring map</button>
-  </section>
-
-  <section id="honest">
-    <h2>What is real, and what is not</h2>
-    <h3>Measured in real worms</h3>
-    <p>Which neurons connect, and how many synapses each connection has: Cook et al., <a href="https://doi.org/10.1038/s41586-019-1352-7"><cite>Nature</cite> 571, 63&ndash;71 (2019)</a>, from the file in OpenWorm's <a href="https://github.com/openworm/ConnectomeToolbox">ConnectomeToolbox</a>. Neuron positions on the wiring map come from OpenWorm's <a href="https://github.com/openworm/c302">c302</a>. OpenWorm publishes both repositories under the MIT licence (<a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a>, <a href="vendor/openworm/LICENSE-c302.txt">c302</a>).</p>
-    <p>How it crawls: ten body, muscle and head-swing settings were tuned to 11 recordings of real worms, mostly on food. Six more were held back and compared once at the end. Recordings: Schafer lab, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6284784/">Open Worm Movement Database</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resampled and scaled; <a href="https://doi.org/10.1038/nmeth.2560">Yemini et al. (2013)</a>.</p>
-    <h3>Assumed</h3>
-    <p>The map does not say whether a connection excites or inhibits. The 26 GABA neurons are set to inhibit. The other 276 are assumed to excite, which is certainly wrong for some of them. Touch cells are also assumed to inhibit the command neurons for the opposite direction. Connection strengths and cell properties are fitted, not measured.</p>
-    <h3>Helped along</h3>
-    <p>These parts are imposed by hand. They do not come out of the wiring:</p>
-    <ul>
-      <li><b>Finding food and a preferred temperature.</b> The neck is steered toward them directly.</li>
-      <li><b>The head's swing.</b> The front third follows the wave behind it by formula, and a tiny nose wobble is only drawn.</li>
-      <li><b>The rhythm, in part.</b> The motor neurons that drive the crawl are given their own oscillation.</li>
-      <li><b>Crawling level.</b> Each segment's constant lean is subtracted.</li>
-      <li><b>What it does next.</b> Running, lingering, stopping to look around and turning are picked by a hand-written, partly random routine. It listens to the simulated smell and temperature neurons and sets the pace through one pair of real neurons (AVB).</li>
-      <li><b>Head probing and curves.</b> The irregular head sweeps, wandering curves and sharper turns are added straight to the neck.</li>
-      <li><b>Slowing on food.</b> It is told to slow down on the food, and its bends are made smaller while it eats.</li>
-      <li><b>Forward or backward, not both.</b> The forward and backward command neurons are made to inhibit each other.</li>
-      <li><b>The start.</b> The first 8 seconds, while its wave builds up, are run before you see it.</li>
-    </ul>
-    <p>The <a href="about.html#2-everything-i-imposed-by-hand">write-up</a> lists the smaller ones too.</p>
-    <h3>How well it does</h3>
-    <p>It crawls smoothly, but it never backs up, not even when its head is touched. Real worms do. It passes 6 of 14 published neuron experiments. Five pass only because it never backs up, and the sixth passes through the hand-written routine above, not the wiring. With that routine off, it passes 5. <a href="about.html">All 14, and why the rest fail</a>.</p>
-    <p class="note">Built with Claude Code.</p>
-  </section>
-
-  <details id="more">
-    <summary>More controls</summary>
-    <label class="slide">Speed <input id="speed" type="range" min="0" max="1" step="0.001" value="0.253"> <output id="speedOut">1.00x</output></label>
-    <label class="check"><input id="noise" type="checkbox" checked> Random background activity</label>
-    <label class="check"><input id="musChk" type="checkbox"> Show muscles (orange is contracting)</label>
-    <label class="check"><input id="stereo" type="checkbox"> Stereo pair (cross your eyes)</label>
-    <button id="statsBtn">Show statistics and tuning</button>
-    <p id="ablated" class="note"></p>
-  </details>
-  <footer id="foot"><a href="../">Back to the homepage</a></footer>
-</aside>
-
-<section id="mapPanel" aria-label="Wiring map">
-  <header>
-    <h2>Wiring map</h2>
-    <div class="seg">
-      <button id="layoutBtn" title="Switch between the fixed wiring diagram and a draggable network graph">graph view</button>
-      <button id="filterBtn">filters</button>
-      <button id="fsClose">close</button>
-    </div>
-  </header>
-  <div id="filterMenu" class="menu" hidden>
-    <label><input type="checkbox" id="oLabels" checked> callout flags (named circuit neurons)</label>
-    <label><input type="checkbox" id="oChem" checked> chemical synapses</label>
-    <label class="sub"><input type="checkbox" id="oExc" checked> excitatory (arrows)</label>
-    <label class="sub"><input type="checkbox" id="oInh" checked> inhibitory (bars)</label>
-    <label><input type="checkbox" id="oGap" checked> gap junctions (dashed)</label>
-    <label><input type="checkbox" id="oClass"> merge left/right pairs into classes</label>
-    <label><input type="checkbox" id="oMag" checked> magnifier on hover</label>
-    <label><input type="checkbox" id="oReact" checked> ring neurons that make the worm react when fired</label>
-    <label><input type="checkbox" id="liteChk" checked> show the muscles behind the map</label>
-    <label class="slide">glow <input type="range" id="oBloom" min="0" max="1" step="0.01" value="0.45"></label>
-    <div id="forceBox" hidden>
-      <label class="slide">center force <input type="range" id="fCenter" min="0" max="3" step="0.05" value="1"></label>
-      <label class="slide">repel force <input type="range" id="fRepel" min="0" max="4" step="0.05" value="1"></label>
-      <label class="slide">link force <input type="range" id="fLink" min="0" max="3" step="0.05" value="1"></label>
-      <label class="slide">link distance <input type="range" id="fDist" min="0" max="3" step="0.05" value="1"></label>
-    </div>
-    <div class="legend"><span style="color:rgb(255,90,170)">reverses</span> <span style="color:rgb(120,255,140)">speeds up</span> <span style="color:rgb(120,200,255)">slows</span> <span style="color:rgb(255,225,90)">turns</span></div>
-    <div class="legend"><span style="color:#6ec8ff">sensory</span> <span style="color:#ffcd82">inter</span> <span style="color:#d796ff">motor</span></div>
-  </div>
-  <div class="mapwrap"><canvas id="map" aria-label="Wiring diagram of the nervous system; neurons light up with activity"></canvas></div>
-  <label class="slide"><span id="simpLabel">302 nodes</span>
-    <input type="range" id="simp" min="0" max="13" step="1" value="0" title="Merge neighbouring neurons">
-  </label>
-  <div class="chips" id="focus">
-    <button data-focus="" class="on">all</button>
-    <button data-focus="locomotion">locomotion</button>
-    <button data-focus="touch">touch</button>
-    <button data-focus="chemo">food seeking</button>
-    <button data-focus="head">head steering</button>
-  </div>
-  <div class="chips" id="actions"><button id="stimBtn" hidden>stimulate</button><button id="silenceBtn" hidden></button><button id="restoreAllBtn" hidden>restore all</button></div>
-  <div id="mapInfo">drag to pan, scroll to zoom, click a neuron to focus</div>
-</section>
-<script type="module" src="main.js"></script>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Neuron viewer" hidden>
+  <canvas id="wires"></canvas><canvas id="names" role="img" aria-label="Map of all 302 neurons and their connections. Use the search box to pick one."></canvas>
+  <div id="stagebox"></div>
+  <header><h2>Neuron viewer</h2><p>302 neurons and 4,684 connections, live</p><button id="shut">Close</button></header>
+  <div id="left"><div class="find"><input id="find" type="search" placeholder="Find a neuron" aria-label="Find a neuron" autocomplete="off" spellcheck="false"><ul id="found" hidden></ul></div><div id="circuits" role="group" aria-label="Circuits"></div>
+    <div id="pipbox"><div id="pip"><canvas class="worm" role="img" aria-label="The live worm"></canvas></div><div><p id="pipnow">Waking up</p><button id="feedp">Feed it</button><button id="hold">Pause</button></div></div></div>
+  <aside id="info" aria-live="off"><div id="none"><h3>Busiest right now</h3><ol id="busy"></ol><p>Pick any neuron to see who it talks to, then fire it and watch the signal leave.</p></div>
+    <div id="one" hidden><button id="drop" aria-label="Clear selection">Back</button><h2 id="cname"></h2><p id="cjob"></p><p id="crole"></p><div class="volt"><canvas id="trace" role="img" aria-label="Voltage over the last 8 seconds"></canvas><p><span>Voltage, last 8 seconds</span><output id="volts"></output></p></div><div class="acts"><button id="zap" class="main">Fire it</button><button id="mute">Silence it</button></div><div id="talks"></div></div></aside>
+  <footer><button id="level" hidden>Reset view</button><p id="tip"></p><div class="tools"><div id="views" role="group" aria-label="Layout"><button data-view="job" aria-pressed="true">By job</button><button data-view="body" aria-pressed="false">In the body</button><button data-view="web" aria-pressed="false">By connection</button></div><label title="Hide connections with fewer synapses than this">At least<input id="strong" type="range" min="1" max="20" value="3"><output id="strongv">3 synapses</output></label><button id="gaps" title="Show direct electrical links between cells" role="switch" aria-checked="false">Electrical links<i></i></button><button id="pairs" title="Many cells come in near-identical sets. This draws each set as one." role="switch" aria-checked="false">Merge twins<i></i></button><button id="wake" hidden></button></div></footer>
+</div>
+<script type="module" src="app.js"></script>
 </body>
 </html>
