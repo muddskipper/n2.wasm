@@ -31,7 +31,10 @@ let frame = { body: Float32Array.from(brain.body), act: Float32Array.from(brain.
 const mean = Float32Array.from(brain.act), track = [], fired = [];
 const PATCH = 224, food = { on: false, x: 0, y: 0, left: 1, seen: false, crumbs: [], away: 0, uneaten: new Float32Array(PATCH * PATCH).fill(1), mask: new Uint8Array(PATCH * PATCH).fill(255), side: PATCH, rev: 0, bites: 0 }, CRUMBS = 72;
 const mouth = { at: null, phase: 0, ms: 0 };
-let cam = centre(frame.body), angle = 0, zoom = 1;
+let cam = centre(frame.body), angle = 0, zoom = 1, wish = 1, chosen = false; // zoom eases toward wish
+export const ZOOM = [0.3, 4];
+/** Zoom in (factor above 1) or out. */
+export function zoomBy(k) { wish = Math.min(ZOOM[1], Math.max(ZOOM[0], (food.on && !chosen ? zoom : wish) * k)); chosen = true; }
 const motion = { at: null, ms: 0, speed: 0, known: false };
 
 /* ---------- brain recording: 302 rows, 240 columns, 20 seconds ---------- */
@@ -72,11 +75,21 @@ export function mount(v) {
   me.ro = new ResizeObserver(size); me.ro.observe(v.canvas); size(); angle = me.target - heading(frame.body);
   me.io = new IntersectionObserver((e) => { if (V === me) onScreen = e[e.length - 1].isIntersecting; }); me.io.observe(v.stage); onScreen = true;
   const spotAt = (e) => { const r = v.canvas.getBoundingClientRect(), k = me.W / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
-  on(v.stage, 'pointermove', (e) => { if (e.pointerType === 'mouse') me.hover = spotAt(e); });
+  // two fingers, or a trackpad pinch (which arrives as ctrl + wheel). A plain wheel still scrolls the page.
+  const touches = new Map(); let pinched = 0; const spread = () => { const [a, b] = [...touches.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  on(v.stage, 'pointerdown', (e) => { if (e.pointerType === 'touch') touches.set(e.pointerId, [e.clientX, e.clientY]); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) on(v.stage, t, (e) => touches.delete(e.pointerId));
+  v.stage.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { signal: off.signal, passive: false });
+  v.stage.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.01)); } }, { signal: off.signal, passive: false });
+  on(v.stage, 'pointermove', (e) => {
+    if (e.pointerType === 'mouse') me.hover = me.name === 'photo' ? null : spotAt(e); // no cells to see in the plain view, so none to point at
+    if (!touches.has(e.pointerId)) return; const was = touches.size === 2 ? spread() : 0; touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (was) { zoomBy(spread() / Math.max(1, was)); pinched = performance.now(); }
+  });
   on(v.stage, 'pointerleave', () => { me.hover = null; });
   on(v.stage, 'click', (e) => {
-    if (e.target.closest('button,a,input,label')) return;
-    const p = spotAt(e), i = near(p, e.pointerType === 'mouse' ? 16 : 26);
+    if (e.target.closest('button,a,input,label') || performance.now() - pinched < 400) return;
+    const p = spotAt(e), i = me.name === 'photo' ? -1 : near(p, e.pointerType === 'mouse' ? 16 : 26);
     if (i >= 0) return fire([i]);
     const dx = (p.x - me.mid.x) / me.scale, dy = (p.y - me.mid.y) / me.scale, [c, s] = [Math.cos(angle), Math.sin(angle)];
     drop(cam.x + dx * c + dy * s, cam.y - dx * s + dy * c);
@@ -87,7 +100,7 @@ export function mount(v) {
   }
   start(); requestAnimationFrame(() => V === me && draw());
 }
-export function setLook(name) { V.name = LOOKS[name] && ready(LOOKS[name]) ? name : 'pencil'; frameMs = 30; cost = 0; eased = performance.now(); }
+export function setLook(name) { V.hover = null; V.name = LOOKS[name] && ready(LOOKS[name]) ? name : 'pencil'; frameMs = 30; cost = 0; eased = performance.now(); }
 export const lightsOut = () => LOOKS.alive.dark;
 export { flip };
 let marked = -1;
@@ -98,7 +111,7 @@ export function fire(list) { start(); if (paused) toggle(false); for (const i of
 export const fireNamed = (...n) => fire(n.map((x) => names.indexOf(x)));
 export function feed() { const h = heading(frame.body) + (Math.random() - 0.5) * 1.2, b = frame.body; drop(b[0] + 0.38 * Math.cos(h), b[24] + 0.38 * Math.sin(h)); }
 function drop(x, y) {
-  Object.assign(food, { x, y, on: true, left: 1, seen: false, served: false, away: 0, bites: 0, rev: food.rev + 1, crumbs: Array.from({ length: CRUMBS }, (_, k) => { const r = 0.21 * Math.sqrt((k + 0.5) / CRUMBS), a = k * 2.39996; return { k, x: x + r * Math.cos(a) + 0.02 * (hash(k, 1) - 0.5), y: y + r * Math.sin(a) + 0.02 * (hash(k, 2) - 0.5) }; }) });
+  chosen = false; Object.assign(food, { x, y, on: true, left: 1, seen: false, served: false, away: 0, bites: 0, rev: food.rev + 1, crumbs: Array.from({ length: CRUMBS }, (_, k) => { const r = 0.21 * Math.sqrt((k + 0.5) / CRUMBS), a = k * 2.39996; return { k, x: x + r * Math.cos(a) + 0.02 * (hash(k, 1) - 0.5), y: y + r * Math.sin(a) + 0.02 * (hash(k, 2) - 0.5) }; }) });
   food.uneaten.fill(1); food.mask.fill(255);
   start(); sim.send?.({ type: 'food', x, y, on: true }); if (paused) toggle(false);
 }
@@ -137,6 +150,11 @@ function size() {
   V.base = tall ? Math.min(W * 1.0, H * 0.8) : Math.min(W * f, H * (V.fillH || 1.7)); V.scale = V.base * zoom;
   V.target = tall ? -0.95 : V.tilt ?? -0.1; const at = (tall && V.atPhone) || V.at || [0.5, 0.5]; V.mid = { x: W * at[0], y: H * at[1] };
 }
+/** Eases toward the visitor's zoom. New food makes the view step back until both fit, unless they have zoomed since. */
+function refocus(dt) {
+  const c = centre(frame.body), fits = food.on && !chosen ? Math.max(0.62, Math.min(V.W, V.H) / 2 / V.base / (Math.hypot(food.x - c.x, food.y - c.y) + 0.22)) : Infinity, to = Math.min(wish, fits);
+  zoom += (to - zoom) * (1 - Math.exp(-dt * (to === wish ? 7 : 1.8))); if (Math.abs(to - zoom) < 0.001) zoom = to; V.scale = V.base * zoom;
+}
 function draw() {
   const { ctx, W, H, mid, scale } = V, look = LOOKS[V.name], spin = [Math.cos(angle), Math.sin(angle)];
   const toScreen = (x, y) => { const dx = (x - cam.x) * scale, dy = (y - cam.y) * scale; return [mid.x + dx * spin[0] - dy * spin[1], mid.y + dx * spin[1] + dy * spin[0]]; };
@@ -151,8 +169,6 @@ function draw() {
 }
 function advance(dt) {
   const c = centre(frame.body); cam = trackWorm(cam, c, dt);
-  const sees = Math.min(V.W, V.H) / 2 / V.base, needs = food.on ? Math.hypot(food.x - c.x, food.y - c.y) + 0.22 : 0; // with food out, step back until both fit
-  zoom += (Math.min(1, Math.max(0.62, sees / (needs || sees))) - zoom) * (1 - Math.exp(-dt * 1.8)); V.scale = V.base * zoom;
   angle += wrap(V.target - heading(frame.body) - angle) * (1 - Math.exp(-dt / 2.5));
   for (let i = 0; i < 302; i++) mean[i] += (frame.act[i] - mean[i]) * (1 - Math.exp(-dt / 2));
   const t = track[track.length - 1], p = along(frame.body, 0.96);
@@ -171,6 +187,7 @@ function loop(now) {
     if (sim.latest) { frame = sim.latest; if (!seen) { seen = true; mean.set(frame.act); cam = centre(frame.body); angle = V.target - heading(frame.body); track.length = 0; } advance(Math.min(gap, 250) / 1000); }
   } else pending = 0;
   if (!onScreen || document.hidden) return;
+  refocus(Math.min(gap, 250) / 1000);
   const t0 = performance.now(); draw(); cost += (performance.now() - t0 - cost) * 0.1;
   if (cost > 9 && now - eased > 1500) { eased = now; cost = 6; if (!easier()) frameMs = Math.min(66, frameMs + 12); }
   if (now - told > 300) { told = now; V.onStatus?.({ text: sim.error ? 'The worm couldn\'t start in this browser' : paused ? 'Paused' : seen ? describeMotion(motion.speed, frame.aux[1] > 0.5, frame.behaviour) : 'Waking up', speed: Math.abs(motion.speed), eating: food.on, pxPerMm: V.scale }); }

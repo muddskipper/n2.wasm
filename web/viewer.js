@@ -202,7 +202,7 @@ function names(now) {
   if (amount.body > 0.02) outline();
   if (amount.job > 0.08 && !S.leaving) groups.forEach((g, j) => {
     const x = area.x + area.w / 2 + (g.x - area.x - area.w / 2 - S.pan[0]) * S.zoom, y = area.y + area.h / 2 + ((area.tall ? g.y : g.y - g.ry - (area.w < 500 ? 16 : 34)) - area.y - area.h / 2 - S.pan[1]) * S.zoom, n = plans[S.merged ? 1 : 0].size[j];
-    ctx.globalAlpha = (S.sel >= 0 ? 0.55 : 1) * amount.job * wires; ctx.textAlign = area.tall ? 'left' : 'center'; ctx.font = `650 ${area.w < 500 ? 14 : 21}px ${FONT}`; ctx.fillStyle = css(j);
+    ctx.globalAlpha = (S.sel >= 0 ? 0.55 : 1) * amount.job * wires * Math.min(1, Math.max(0, (S.zoom - 0.5) / 0.15)); ctx.textAlign = area.tall ? 'left' : 'center'; ctx.font = `650 ${area.w < 500 ? 14 : 21}px ${FONT}`; ctx.fillStyle = css(j);
     if (area.tall) { const yy = y - (g.ry + 4) * S.zoom; ctx.fillText(`${TITLES[j]}, ${n}`, area.x + 4, Math.max(area.y + 10, yy)); } else { const t = `${TITLES[j]}, ${n}`, w = ctx.measureText(t).width / 2; ctx.fillText(t, S.zoom > 1.05 ? x : Math.min(area.x + area.w - w, Math.max(area.x + w, x)), y); }
   });
   ctx.globalAlpha = 1; ctx.textAlign = 'center';
@@ -303,7 +303,7 @@ function alert2() { const b = document.querySelector('[data-do=brain]'); if (b) 
 /* ---------- hands ---------- */
 let drag = null, moved = 0; const fingers = new Map();
 const hit = (x, y, reach) => { let k = -1, best = reach; for (let i = 0; i < N; i++) { if (mask[i] < 0.5) continue; const d = Math.hypot(pos[2 * i] - x, pos[2 * i + 1] - y) - nodeSize[i] * 0.5; if (d < best) { best = d; k = i; } } return k; };
-const zoomAt = (x, y, f) => { const z = Math.min(7, Math.max(0.6, S.zoom * f)), cx = area.x + area.w / 2, cy = area.y + area.h / 2; S.pan[0] += (x - cx) * (1 / S.zoom - 1 / z); S.pan[1] += (y - cy) * (1 / S.zoom - 1 / z); S.zoom = z; near60 = performance.now(); };
+const zoomAt = (x, y, f) => { const z = Math.min(7, Math.max(0.35, S.zoom * f)), cx = area.x + area.w / 2, cy = area.y + area.h / 2; S.pan[0] += (x - cx) * (1 / S.zoom - 1 / z); S.pan[1] += (y - cy) * (1 / S.zoom - 1 / z); S.zoom = z; near60 = performance.now(); };
 const slide = (dx, dy) => { S.pan[0] -= dx / S.zoom; S.pan[1] -= dy / S.zoom; };
 over.addEventListener('pointerdown', (e) => { e.preventDefault(); document.activeElement?.blur?.(); if (e.button === 1) return; over.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); drag = { t: e.timeStamp, move: e.button === 2 || e.shiftKey || !solid() }; S.drift = [0, 0]; if (fingers.size === 1) moved = 0; });
 over.addEventListener('pointermove', (e) => {
@@ -328,7 +328,7 @@ box.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.cell) { select(+d.cell); if (mask[+d.cell] < 0.9) circuit(0); find.value = ''; hits(); }
   if (d.all) { S.all = d.all; card(); } if (d.circuit) circuit(+d.circuit); if (d.view) view(d.view);
-  if (b.id === 'zap') zap(S.sel); if (b.id === 'mute') silence(S.sel); if (b.id === 'shut') close(); if (b.id === 'level') level(); if (b.id === 'drop') select(-1); if (b.id === 'hold') worm.toggle(); if (b.id === 'feedp') worm.feed();
+  if (b.id === 'zap') zap(S.sel); if (b.id === 'mute') silence(S.sel); if (b.id === 'shut') close(); if (b.id === 'level') level(); if (b.id === 'in' || b.id === 'out') { hold(); zoomAt(area.x + area.w / 2, area.y + area.h / 2, b.id === 'in' ? 1.4 : 1 / 1.4); } if (b.id === 'drop') select(-1); if (b.id === 'hold') worm.toggle(); if (b.id === 'feedp') worm.feed();
   if (b.id === 'wake') { for (const i of [...worm.silenced]) worm.silence(i, false); b.hidden = true; card(); }
   if (b.id === 'gaps') { S.gap = !S.gap; b.setAttribute('aria-checked', S.gap); } if (b.id === 'pairs') { S.merged = !S.merged; b.setAttribute('aria-checked', S.merged); regroup(); travel(800, 200, () => Math.random()); }
 });
