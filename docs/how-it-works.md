@@ -45,7 +45,7 @@ The body-wall muscles (dBWM and vBWM 1 to 24, left and right) are folded into $K
 
 ## 3. Neuron model
 
-Worm neurons mostly do graded potentials instead of all-or-none spikes [9], which is great for us: each neuron is just one leaky compartment.
+Worm neurons mostly do graded potentials instead of all-or-none spikes [9], which is great for us: each neuron is just one leaky compartment, as in earlier models of the whole network [16].
 
 $$
 \begin{aligned}
@@ -76,11 +76,11 @@ $$
 
 **Two synapse strengths, not one.** Synapses onto neurons that drive no muscle are 0.601 times as strong per count as synapses onto motor neurons. That number is left over from my attempts to make touch work (Section 7).
 
-**Lots of neurons are maxed out.** With one fixed $V_{1/2}$ for everyone and mostly excitatory wiring, 128 of the 302 neurons sit above 90 per cent activation the whole time, and only 69 swing by more than 20 per cent. A neuron that is always on passes along no signal. I tried giving each neuron its own operating point, which fixes that, but every version I found crawled worse (Section 7). The switch is still in the code (`homeo`), off.
+**Lots of neurons are maxed out.** With one fixed $V_{1/2}$ for everyone and mostly excitatory wiring, about 126 of the 302 neurons sit above 90 per cent activation the whole time, and only about 77 swing by more than 20 per cent (one start, 30 s). A neuron that is always on passes along no signal. I tried giving each neuron its own operating point, which fixes that, but every version I found crawled worse (Section 7). The switch is still in the code (`homeo`), off.
 
 ### 3.1 Intrinsic oscillators
 
-Pure feed-forward wiring doesn't make a rhythm, and the connectome has no obvious head pattern generator. The motor neurons themselves can oscillate though [4]. So the A- and B-type motor neurons (DA, DB, VA, VB) get two extra conductances: a regenerative plateau toward $E_{\mathrm{exc}}$ and a slow adaptation toward $E_{\mathrm{inh}}$.
+Pure feed-forward wiring doesn't make a rhythm, and the connectome has no obvious head pattern generator. The motor neurons themselves can oscillate though [4, 26]. So the A- and B-type motor neurons (DA, DB, VA, VB) get two extra conductances: a regenerative plateau toward $E_{\mathrm{exc}}$ and a slow adaptation toward $E_{\mathrm{inh}}$.
 
 $$
 \begin{aligned}
@@ -101,7 +101,7 @@ V_i(t+\Delta t)\;=\;V_i^{\infty}+\big(V_i(t)-V_i^{\infty}\big)\,e^{-g_i\Delta t/
 \tag{4}
 $$
 
-Since $0<e^{-g_i\Delta t/C}\le 1$, the update is a convex combination of the old voltage and $V_i^{\infty}$, so it's stable for any step size and any gain. Accuracy, not stability, is what limits $\Delta t$. The browser runs 0.25 ms by default and 0.5 ms above 10 times speed. I checked that against the 0.1 ms reference (`bench dtstudy`, six seeds): the gait moves by about 1 per cent at 0.25 ms and about 3 per cent at 0.5 ms (Section 11), and `core/tests/step_size.rs` guards it. A test also checks the model stays sane at small steps and under $\pm 8$ pA of drive.
+Since $0<e^{-g_i\Delta t/C}\le 1$, the update is a convex combination of the old voltage and $V_i^{\infty}$, so it's stable for any step size and any gain. Accuracy, not stability, is what limits $\Delta t$. The browser runs 0.25 ms by default and 0.5 ms above 10 times speed. I checked that against the 0.1 ms reference: the crawl on the page changes by less than 1 per cent at either step (Section 11), and `core/tests/step_size.rs` guards it. A test also checks the model stays sane at small steps and under $\pm 8$ pA of drive.
 
 ### 3.3 Command circuit and noise
 
@@ -115,6 +115,8 @@ $$
 Same seed, same run, every time.
 
 ## 4. Body and muscles
+
+This section describes the body as I first built it. The worm on the page uses the same parts, but it bends against the drag of the agar and has ten re-fitted numbers. Section 5.4 lists what changed.
 
 **Muscles.** Motor-neuron activation drives muscle group $p$ through the neuromuscular junctions $w_{np}$, with $\epsilon_n=-1$ for GABAergic neurons and $+1$ otherwise:
 
@@ -159,14 +161,14 @@ where $u_k$ is the velocity of link $k$ from joint motion alone and $\dot\psi_k$
 
 ## 5. Sensing and the sensorimotor loop
 
-**Proprioception.** Motor neurons sense body curvature [3]. A B-type neuron on segment $k$ senses the curvature $\lambda$ segments in front of it, an A-type the one $\lambda$ segments behind, and the signed value goes in as current, with $\varsigma_i=\pm1$ marking its dorsal or ventral side:
+**Proprioception.** Motor neurons sense body curvature [3], including some in the head [11]. A B-type neuron on segment $k$ senses the curvature $\lambda$ segments in front of it, an A-type the one $\lambda$ segments behind, and the signed value goes in as current, with $\varsigma_i=\pm1$ marking its dorsal or ventral side:
 
 $$
 I^{\mathrm{prop}}_i \;=\; g_{\mathrm{prop}}\;\varsigma_i\;\kappa\big(k_i\mp\lambda\big),\qquad g_{\mathrm{prop}}=1.49,\ \lambda= 0.499 .
 \tag{10}
 $$
 
-Both this feedback and the motor neurons' own rhythm (Eq. 3) matter. Without the feedback the regular wave breaks up into small irregular bends. Without the rhythm the worm locks into one bend and goes nowhere. But I had one thing wrong in an earlier version of this page: sensing *ahead* is not what makes the wave run head to tail. Set the sensing distance $\lambda$ to zero and it still does, so in this model the direction comes from the rest of the circuit. (One run each, 40 s.)
+Both this feedback and the motor neurons' own rhythm (Eq. 3) matter. Without the feedback the regular wave breaks up into small irregular bends. Without the rhythm the worm locks into one bend and goes nowhere. But I had one thing wrong in an earlier version of this page: sensing *ahead* is not what makes the wave run head to tail. Set the sensing distance $\lambda$ to zero and it still does, so in this model the direction comes from the rest of the circuit. In real worms, gap junctions carrying the forward command also help the wave along [25]. (One run each, 40 s.)
 
 **Touch.** The code can push current into the anterior touch neurons (ALML, ALMR, AVM) or the posterior ones (PLML, PLMR), but in this version the signal dies before it can turn AVA on, so there is no touch button on the page. That is in spite of a boost: the gap junctions from ALM and AVM to AVD are set to 26 times their wired strength, a number fitted while I was trying to make touch work. It is still in the settings. I also assume the chemical synapses from touch cells onto the *opposing* command neurons are inhibitory. The connectome does not give those signs, and earlier modellers of this circuit also had to predict them from behaviour [28].
 
@@ -254,6 +256,29 @@ My first version jerked. The front of its body snapped from one bend to the othe
 
 **What was fitted to recordings.** Ten numbers: how strongly the agar holds the body back, the muscles' speed, strength and smoothing, how much stronger they get toward the tail, the pace of the motor rhythm, how strongly neurons sense bending, and three for the scripted head swing. A short random search tuned them to the steady forward crawl of 11 tracked wild-type worms from the Open Worm Movement Database (Schafer lab, CC BY 4.0; records in `tools/raw/SOURCES.md`). No single neuron or synapse was fitted: movement alone cannot pin those down.
 
+| Setting | First version | On the page |
+|---|---|---|
+| Time a crawl-sized bend takes to follow the muscles, $\tau_\ell$ | no drag on bending | 360 ms |
+| Muscle time constant $\tau_m$ | 181 ms | 355 ms |
+| Muscle gain $\gamma$ at the head end | 1.6 | 2.64 |
+| Muscle gain $\gamma$ at the tail end | 1.6 | 4.83 |
+| Passes of neighbour smoothing | 1 | 4 |
+| Motor neurons' adaptation time $\tau_a$ | 3027 ms | 1781 ms |
+| Proprioceptive gain $g_{\mathrm{prop}}$ | 1.49 | 0.88 |
+| Head swing: size | 0.8 | 0.88 |
+| Head swing: wavelength | 0.65 BL | 0.53 BL |
+| Head swing: smoothing of the wave it follows | 40 ms | 100 ms |
+
+**The bending equation.** Each joint is now a damped spring that pulls toward the same target $\phi^{*}_j$ as in Eq. 8, but has to drag the body behind it sideways through the agar:
+
+$$
+B\,\big(\phi^{*}_j-\phi_j\big)\;=\;B\,\tau_b\,\dot\phi_j\;+\;T_j,\qquad
+B=\frac{K_N}{\tau_\ell\,q^4 L},\qquad q=\frac{2\pi}{0.65} .
+\tag{8b}
+$$
+
+$T_j$ is the torque about joint $j$ from the drag on every link behind it. All 23 joints and the motion of the whole body (Eq. 9) are solved together, once per millisecond. Eq. 8b replaces the simple relaxation in Eq. 8.
+
 **What is still set by hand.** The formula for the head swing, the food and temperature steering, the small nose wobble, and everything in Section 5.3.
 
 **How it compares.** Six recordings were kept out of the tuning and opened once, afterwards. The table shows the middle value during steady forward crawling, on food. The simulated columns include the layer from Section 5.3, for three seeds of 5 minutes each. "Speed swing" is the spread of speed within 6 seconds divided by its middle value.
@@ -269,6 +294,8 @@ My first version jerked. The front of its body snapped from one bend to the othe
 So the smooth worm sits at the lively end of the range, slightly past it on some rows. Its head bends less than a real one and its tail more. It was fitted mostly to worms on food; the two held-back worms off food were faster, 0.22 and 0.29. The four on food also backed up 3.6 to 5.3 times a minute, for about 2 seconds each time. This one still does not back up.
 
 ## 6. Parameters and fitting
+
+This is the first round of fitting. The page's smoother crawl then rescales some of these numbers (the table in Section 5.4).
 
 Only global numbers were fitted. No individual synapse weight is. An evolution strategy (`bench/src/tune.rs`) searched 14 of them on a log scale.
 
@@ -491,7 +518,7 @@ Neither wins. This worm is closer to the held-back recordings on speed and bend 
 ## 13. Where I want to take it
 
 1. *Predict the worm's path.* Run the simulation ahead of the live worm and draw where it's going: forecast the track from the current neural state, show it as a fading line, and check it against what the worm actually does. Because the model is deterministic per seed, a rollout from the current state is cheap, and the error growth is a nice measure of how chaotic the gait is.
-2. *Fit signs and weights to recordings.* Learn neuron polarity and synaptic gain by gradient descent through a differentiable version of the simulator, against whole-brain calcium imaging [19] and the published stimulation-response atlases (the viewer's `reactions.json` is the simulation's version of one, so they can be compared directly). That would remove the saturation from Section 7 and replace the evolution strategy. A language model is the wrong tool for this: it would learn to imitate trajectories instead of being the connectome.
+2. *Fit signs and weights to recordings.* Learn neuron polarity and synaptic gain by gradient descent through a differentiable version of the simulator, against whole-brain calcium imaging [19] and the published stimulation-response atlases. That would remove the saturation from Section 7 and replace the evolution strategy. A language model is the wrong tool for this: it would learn to imitate trajectories instead of being the connectome.
    Behavioural data can sharpen the body side too: public N2 tracking sets (the Yemini phenotype database and Tierpsy features, and the eigenworm projections of the 2017 motor-neuron ablation recordings) give the full distributions of speed, frequency, wavelength, reversal rate and posture, which I used only as point targets here.
 3. *Low-dimensional dynamics.* Show live principal components of neural activity, which in the real animal trace a stereotyped manifold tied to the motor command sequence [19].
 4. *Learned surrogate.* Distil the 302-neuron model into a small recurrent network for much faster playback, validated against the full model.
