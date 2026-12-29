@@ -6,7 +6,7 @@ fn run(w: &mut World, secs: f32) {
     }
 }
 
-/// Settle, measure which way the worm is really travelling, put food `ahead` body lengths along that
+/// Settle, measure which way the worm is really traveling, put food `ahead` body lengths along that
 /// line (negative = behind), then crawl on. Returns (contrast, distance gained toward the food).
 fn contrast_with_food(ahead: f32, secs: f32, seed: u64) -> (f32, f32) {
     let mut wp = WorldParams::default();

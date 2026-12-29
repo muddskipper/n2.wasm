@@ -1,4 +1,4 @@
-//! Behavioural metrics shared by `bench` and the browser readout, so every number
+//! Behavioral metrics shared by `bench` and the browser readout, so every number
 //! (gait Hz, speed, wavelength, ...) has exactly one definition.
 //!
 //! Computed over a rolling window of the most recent ~10 s (three periods of a 0.3 Hz crawl), sampled every 10 ms.
@@ -149,7 +149,7 @@ impl GaitMetrics {
         }
     }
 
-    /// Signed forward speed (body lengths/s) of the centre along the head direction.
+    /// Signed forward speed (body lengths/s) of the center along the head direction.
     pub fn speed_bl_s(&self) -> f32 {
         let (Some(first), Some(last)) = (self.samples.front(), self.samples.back()) else {
             return 0.0;
@@ -170,7 +170,7 @@ impl GaitMetrics {
         ((last.c.0 - first.c.0) * ux + (last.c.1 - first.c.1) * uy) / n / dt
     }
 
-    /// Direction the head points from the centre, radians.
+    /// Direction the head points from the center, radians.
     pub fn heading_rad(&self) -> f32 {
         self.samples.back().map_or(0.0, |s| (s.h.1 - s.c.1).atan2(s.h.0 - s.c.0))
     }

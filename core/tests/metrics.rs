@@ -1,9 +1,9 @@
 use celegan_core::body::NSEG;
 use celegan_core::metrics::GaitMetrics;
 
-/// Feed a synthetic travelling wave: `waves_per_bl` wavelengths along the body,
-/// `dir = +1` means the wave runs head->tail. The body centre moves along +x at
-/// `speed` BL/s with the head half a body length ahead of the centre.
+/// Feed a synthetic traveling wave: `waves_per_bl` wavelengths along the body,
+/// `dir = +1` means the wave runs head->tail. The body center moves along +x at
+/// `speed` BL/s with the head half a body length ahead of the center.
 fn feed(m: &mut GaitMetrics, seconds: f32, freq: f32, waves_per_bl: f32, dir: f32, speed: f32) {
     let steps = (seconds * 1000.0) as usize;
     for i in 0..steps {

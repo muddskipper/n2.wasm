@@ -110,8 +110,8 @@ fn dominant(xs: &[Series]) -> (f32, f32) {
     (best.0, near / var.max(1e-12))
 }
 
-/// Travelling-wave fit along the body at frequency `f`. Returns (wavelength BL, signed; + is head to
-/// tail), and phase consistency 0..1 (1 = every neighbour pair has the same phase step).
+/// Traveling-wave fit along the body at frequency `f`. Returns (wavelength BL, signed; + is head to
+/// tail), and phase consistency 0..1 (1 = every neighbor pair has the same phase step).
 fn wave(pos: &[f32], xs: &[Series], f: f32) -> (f32, f32) {
     let c: Vec<_> = xs.iter().map(|x| coef(x, f)).collect();
     let (mut re, mut im, mut w, mut dx) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
@@ -200,7 +200,7 @@ pub fn run(out_dir: Option<&str>) {
         }
     }
 
-    println!("\n== B. travelling wave (wavelength in body lengths, + = head to tail; consistency 1 = perfect) ==");
+    println!("\n== B. traveling wave (wavelength in body lengths, + = head to tail; consistency 1 = perfect) ==");
     let pos_seg: Vec<f32> = (0..NSEG).map(|k| k as f32).collect();
     for (r, s) in recs.iter().zip(seeds) {
         let (f, sh) = dominant(&r.curv);
@@ -631,7 +631,7 @@ pub fn regime(gens: usize, pop: usize, seed: u64, path: &str) {
 fn kicked(p: WorldParams, k: u64) -> World {
     let mut rng = celegan_core::neurons::Rng::new(1000 + k);
     let mut w = World::with_params(k, p);
-    // SWITCH=1 turns the labelled direction-switch shortcut on for any diagnostic
+    // SWITCH=1 turns the labeled direction-switch shortcut on for any diagnostic
     if let Some(d) = std::env::var("SWITCH").ok().and_then(|v| v.parse().ok()) { w.shortcuts.mirror = d; }
     for _ in 0..25 {
         w.stimulate(rng.next_u64() as usize % N_NEURONS);
@@ -639,7 +639,7 @@ fn kicked(p: WorldParams, k: u64) -> World {
     w
 }
 
-/// Is the travelling wave made by the network, or imposed by the scripted head?
+/// Is the traveling wave made by the network, or imposed by the scripted head?
 pub fn script() {
     println!("mean over 4 different starts, 30 s after a 60 s settle; wavelength + = head to tail; [n] = starts whose body wave runs head to tail");
     println!("{:>10}{:>9}{:>5}{:>5} |{:>6}{:>7} |{:>7}{:>7}{:>6} |{:>7}{:>7} |{:>7}", "headscript", "direction", "lag", "gap", "Hz", "share", "wl body", "consis", "[n]", "ampHead", "ampBody", "BL/s");
@@ -1633,7 +1633,7 @@ pub fn touchscore(n: u64, first: u64, paths: &[String]) {
 
 /// Does it move smoothly? For each worm and each suspect switched off: how fast the body changes its bend, against a
 /// smooth wave of the same size and rhythm. `bench jerk <old params> <new params>`
-/// ratio = rms bend rate / (2 pi f * rms bend), 1.0 for a pure travelling sine. fast % = share of bend power above 1.5 Hz.
+/// ratio = rms bend rate / (2 pi f * rms bend), 1.0 for a pure traveling sine. fast % = share of bend power above 1.5 Hz.
 /// jumps = moments per minute when any body part changes its bend by more than 4 /BL within 0.1 s.
 pub fn jerk(old: &str, new: &str) {
     let read = |f: &str| WorldParams::from_flat(&std::fs::read_to_string(f).expect("params"));

@@ -13,7 +13,7 @@ const SMOOTH_S: f32 = 1.0;
 const MIN_SECS: f32 = 0.5;
 const MIN_DIST_BL: f32 = 0.05;
 
-/// Signed speed along the tail-to-head axis (BL/s), averaged over a centred 1 s window.
+/// Signed speed along the tail-to-head axis (BL/s), averaged over a centered 1 s window.
 pub fn axial_speed(center: &[(f32, f32)], head: &[(f32, f32)], dt_s: f32) -> Vec<f32> {
     let raw: Vec<f32> = (1..center.len())
         .map(|i| {

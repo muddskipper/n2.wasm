@@ -2,7 +2,7 @@ use celegan_core::body::{Body, NSEG};
 
 const DT_MS: f32 = 1.0;
 
-/// Travelling curvature wave. `dir = +1`: wave runs head->tail (forward crawling).
+/// Traveling curvature wave. `dir = +1`: wave runs head->tail (forward crawling).
 fn wave(t_s: f32, amp: f32, freq: f32, dir: f32) -> [f32; NSEG] {
     let mut d = [0.0f32; NSEG];
     for (k, v) in d.iter_mut().enumerate() {
@@ -11,7 +11,7 @@ fn wave(t_s: f32, amp: f32, freq: f32, dir: f32) -> [f32; NSEG] {
     d
 }
 
-/// Displacement of the body centre along the initial head direction (+x).
+/// Displacement of the body center along the initial head direction (+x).
 fn run(body: &mut Body, seconds: f32, mut drive: impl FnMut(f32) -> [f32; NSEG]) -> f32 {
     let (x0, _) = body.center();
     let steps = (seconds * 1000.0 / DT_MS) as usize;
@@ -46,7 +46,7 @@ fn length_preserved() {
 }
 
 #[test]
-fn travelling_wave_moves_forward() {
+fn traveling_wave_moves_forward() {
     let mut b = Body::new();
     let dx = run(&mut b, 20.0, |t| wave(t, 6.0, 0.6, 1.0));
     assert!(dx > 0.5, "forward displacement {dx} BL in 20 s");

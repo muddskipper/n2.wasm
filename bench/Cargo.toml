@@ -9,5 +9,5 @@ rayon = "1"
 
 [features]
 page = ["celegan_core/page"]
-# Needs core/data/eigenworms.txt, which is not included here (see README)
+# Needs core/data/eigenworms.txt, which is not included here (see docs/development.md)
 posture = ["celegan_core/posture"]

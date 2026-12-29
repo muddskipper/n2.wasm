@@ -205,7 +205,7 @@ function lawn(e, rgb, a) {
   for (let k = 0; k < 90; k++) { const t = k / 45 * Math.PI, q = r * (1 + 0.05 * Math.sin(3 * t + 1) + 0.025 * Math.sin(7 * t)); ctx.lineTo(x + q * Math.cos(t + e.angle), y + q * Math.sin(t + e.angle)); }
   ctx.closePath(); ctx.fill();
 }
-/** 3. Lights out: every neuron glows, coloured by its job, and sparks run along its real connections when it jumps. */
+/** 3. Lights out: every neuron glows, colored by its job, and sparks run along its real connections when it jumps. */
 const sparks = [], resting = new Float32Array(302); let sparkMs = 0;
 function glow(e, flare = () => 0) {
   const { ctx } = e, now = e.frame.simMs, dt = Math.min(100, Math.max(0, now - sparkMs)); sparkMs = now;

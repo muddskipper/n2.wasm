@@ -2,7 +2,7 @@
 use celegan_core::body::{Body, NSEG};
 use celegan_core::posture::*;
 
-/// A body whose centreline follows a travelling sine of tangent angle.
+/// A body whose centerline follows a traveling sine of tangent angle.
 fn wave_body(lambda: f32, phase: f32) -> Body {
     let mut b = Body::new();
     let (mut x, mut y) = (0.0f32, 0.0f32);

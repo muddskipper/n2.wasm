@@ -66,7 +66,7 @@ self.onmessage = async (e) => {
     if (!x) return;
     switch (m.type) {
       case 'tick': {
-        // behaviour is step-size invariant to <3% up to 0.5 ms (bench dtstudy), so fast-forward uses bigger steps
+        // behavior is step-size invariant to <3% up to 0.5 ms (bench dtstudy), so fast-forward uses bigger steps
         const dt = m.timescale > 10 ? Math.max(dtMs, 0.5) : dtMs;
         if (dt !== curDt) { x.set_dt(dt); curDt = dt; }
         const wanted = Math.round((m.wallMs * m.timescale) / dt);

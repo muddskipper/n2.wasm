@@ -1,4 +1,4 @@
-//! Scorecard: does the simulated worm obey well-established neuron -> behaviour results?
+//! Scorecard: does the simulated worm obey well-established neuron -> behavior results?
 //!
 //! Each row is a published causal finding (laser ablation or stimulation in real worms). The sim is
 //! given the same manipulation and has to show the same direction of effect. Run with

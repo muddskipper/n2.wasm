@@ -32,7 +32,7 @@ fn act(w: &World) -> [f32; N] {
     a
 }
 
-/// Mean speed, bend rate and wavelength by the page's own meter, sampled once a second; reversals; and distance the centre
+/// Mean speed, bend rate and wavelength by the page's own meter, sampled once a second; reversals; and distance the center
 /// ends up from where it began.
 fn meter(w: &mut World, secs: usize) -> [f32; 5] {
     let (mut v, mut hz, mut wl) = (vec![], vec![], vec![]);

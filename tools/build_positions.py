@@ -1,12 +1,12 @@
 """Where each neuron sits on the drawn worm: web/positions.js.
 
 Input: OpenWorm c302's 302 neuron files (c302/NeuroML2/*.cell.nml, MIT), in a folder given as the first argument.
-The published worm is bent, so a cell's raw height says little about back or belly. The nerve fibres show the body's
+The published worm is bent, so a cell's raw height says little about back or belly. The nerve fibers show the body's
 real outline: the back and belly nerve cords run just under the skin from head to tail. This script finds the middle
 line between them, then gives each cell body
   u  distance along that line, 0 at the nose and 1 at the tail tip
   v  distance from it, -1 at the belly skin and 1 at the back skin
-Two numbers are assumed: the fibres stop CORD of the way out to the skin, and the tail tip is TIP micrometres past the last fibre.
+Two numbers are assumed: the fibers stop CORD of the way out to the skin, and the tail tip is TIP micrometers past the last fiber.
 """
 import json, re, sys
 from pathlib import Path
@@ -15,13 +15,13 @@ import numpy as np
 CORD, NOSE, TIP = 0.86, 2.0, 15.0
 ROOT = Path(__file__).resolve().parent.parent
 names = json.loads((ROOT / 'core/data/meta.json').read_text())['names']
-soma, fibre = [], []
+soma, fiber = [], []
 for n in names:
     s = (Path(sys.argv[1]) / f'{n}.cell.nml').read_text() if (Path(sys.argv[1]) / f'{n}.cell.nml').exists() else (Path(sys.argv[1]) / f'{n}.nml').read_text()
     p = [[float(v) for v in m] for m in re.findall(r'<(?:proximal|distal)\s+x="([^"]+)"\s+y="([^"]+)"\s+z="([^"]+)"', s)]
-    soma.append(p[0]); fibre += p
-soma, fibre = np.array(soma), np.array(fibre)
-side, all_pts = soma[:, 1:], fibre[:, 1:]                 # y runs nose to tail, z belly to back
+    soma.append(p[0]); fiber += p
+soma, fiber = np.array(soma), np.array(fiber)
+side, all_pts = soma[:, 1:], fiber[:, 1:]                 # y runs nose to tail, z belly to back
 
 ys = np.arange(all_pts[:, 0].min() - NOSE, all_pts[:, 0].max() + TIP + 1, 1.0)
 mid, half = np.interp(ys, [ys[0], ys[-1]], [55, 45]), np.full(len(ys), 30.0)

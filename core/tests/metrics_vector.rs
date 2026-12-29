@@ -25,7 +25,7 @@ fn metrics_vector_has_the_documented_layout_and_sane_values() {
     assert_eq!(METRIC_COUNT, 21);
     let mut w = World::new(1);
     let fresh = w.metrics_vector();
-    assert_eq!(fresh[IDX_PATH], 0.0, "no path travelled yet");
+    assert_eq!(fresh[IDX_PATH], 0.0, "no path traveled yet");
     assert_eq!(fresh[6], 0.0, "no reversals yet");
     assert_eq!(fresh[IDX_DIST_FOOD], -1.0, "no food: distance is -1");
 

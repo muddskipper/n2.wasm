@@ -15,9 +15,9 @@ Real time is 10,000 steps/s, so max timescale = steps/s / 10,000.
 | Chrome headless, SIMD build, in the worker | 153k | 15.3x |
 | Chrome headless, scalar build | 150k | 15.0x |
 
-Variants tried: dense matvec for the chemical product was 5.1x slower than CSR (1.22 us vs 6.24 us per step). A skip-silent-presynaptic mask was rejected: the resting gate is 0.034 and only 2 of 302 gates are below 0.05, so there is nothing to skip. Fast exp/sigmoid helps the SIMD wasm build by about 15-20% (about 6% on 2026-12-25). It changes individual trajectories but not the gait (`core/tests/fastmath_speed.rs`), so it is on by default (`set_fast_math` export). SIMD build: 297 `f32x4` instructions; scalar: 0. wasm-opt -O3: 182 KB scalar, 185 KB SIMD then; 235 KB and 238 KB on 2026-12-25 with the behaviour layer (about 97 KB each gzipped).
+Variants tried: dense matvec for the chemical product was 5.1x slower than CSR (1.22 us vs 6.24 us per step). A skip-silent-presynaptic mask was rejected: the resting gate is 0.034 and only 2 of 302 gates are below 0.05, so there is nothing to skip. Fast exp/sigmoid helps the SIMD wasm build by about 15-20% (about 6% on 2026-12-25). It changes individual trajectories but not the gait (`core/tests/fastmath_speed.rs`), so it is on by default (`set_fast_math` export). SIMD build: 297 `f32x4` instructions; scalar: 0. wasm-opt -O3: 182 KB scalar, 185 KB SIMD then; 235 KB and 238 KB on 2026-12-25 with the behavior layer (about 97 KB each gzipped).
 
-The step is dominated by sparse gathers (about 5,800 multiply-adds per step) and the per-neuron divide and exp, which WebAssembly cannot vectorise across a gather. Reproduce with `cargo run -p bench --release -- steps` and `node tools/wasm_bench.mjs 3 --dist`.
+The step is dominated by sparse gathers (about 5,800 multiply-adds per step) and the per-neuron divide and exp, which WebAssembly cannot vectorize across a gather. Reproduce with `cargo run -p bench --release -- steps` and `node tools/wasm_bench.mjs 3 --dist`.
 
 ## Step size (bench dtstudy, 6 seeds, native, 1 thread)
 

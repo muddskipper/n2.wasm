@@ -46,7 +46,7 @@ impl Default for Body {
 }
 
 impl Body {
-    /// Straight body centred on the origin, head at +x.
+    /// Straight body centered on the origin, head at +x.
     pub fn new() -> Body {
         let mut b = Body {
             x: [0.0; NSEG],
@@ -176,7 +176,7 @@ impl Body {
         )
     }
 
-    /// Centreline length; a straight body is 1.0.
+    /// Centerline length; a straight body is 1.0.
     pub fn length(&self) -> f32 {
         let mut s = L;
         for k in 1..NSEG {

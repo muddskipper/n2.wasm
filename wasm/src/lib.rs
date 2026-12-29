@@ -171,7 +171,7 @@ pub extern "C" fn set_noise(on: u32) {
     }
 }
 
-/// Switch the slow behaviour layer on (1) or off (0, default: the plain crawl).
+/// Switch the slow behavior layer on (1) or off (0, default: the plain crawl).
 #[no_mangle]
 pub extern "C" fn set_deciding(on: u32) {
     if let Some(st) = state() {
@@ -187,7 +187,7 @@ pub extern "C" fn set_glide(on: u32) {
     }
 }
 
-/// What the behaviour layer is doing: 0 run, 1 dwell, 2 look, 3 turn; -1 when it is off.
+/// What the behavior layer is doing: 0 run, 1 dwell, 2 look, 3 turn; -1 when it is off.
 #[no_mangle]
 pub extern "C" fn behaviour() -> i32 {
     state().and_then(|s| s.world.deciding()).map_or(-1, |d| d.state as i32)

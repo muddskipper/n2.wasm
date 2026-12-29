@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { screenToWorld, formatHud, shouldRun } from '../layout.js';
 
-test('screenToWorld maps the canvas centre to the camera and scales by viewScale', () => {
+test('screenToWorld maps the canvas center to the camera and scales by viewScale', () => {
   const cam = { x: 3, y: -2 };
   const c = screenToWorld(300, 200, cam, 100, 600, 400);
   assert.deepEqual(c, { x: 3, y: -2 });

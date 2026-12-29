@@ -30,7 +30,7 @@ pub fn basis() -> Vec<[f32; N_PTS]> {
         .collect()
 }
 
-/// Mean-removed tangent angle at `N_PTS` points along the centreline (head first).
+/// Mean-removed tangent angle at `N_PTS` points along the centerline (head first).
 pub fn tangent_angles(b: &Body) -> [f32; N_PTS] {
     let n = NSEG - 1;
     let mut ang = [0.0f32; NSEG - 1];
@@ -66,11 +66,11 @@ pub struct PostureReport {
     pub capture4: f32,
     /// ... and inside all 7 stored modes.
     pub capture7: f32,
-    /// Fraction of the simulated top-2 principal shapes (the travelling-wave pair) lying in the real top-4 modes.
+    /// Fraction of the simulated top-2 principal shapes (the traveling-wave pair) lying in the real top-4 modes.
     pub wave_overlap: f32,
     /// Variance share of the simulated top-2 principal shapes.
     pub top2_share: f32,
-    /// Second / first principal variance: 1 for a clean travelling wave.
+    /// Second / first principal variance: 1 for a clean traveling wave.
     pub pair_ratio: f32,
 }
 

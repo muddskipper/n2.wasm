@@ -10,8 +10,8 @@ fn run_ms(w: &mut World, ms: f32, dt: f32) {
     }
 }
 
-/// Progress of the body centre along its current heading (BL), integrated so it is
-/// frame independent: sum of centre displacement projected on head direction.
+/// Progress of the body center along its current heading (BL), integrated so it is
+/// frame independent: sum of center displacement projected on head direction.
 struct Progress {
     last: (f32, f32),
     p: f32,

@@ -27,10 +27,10 @@ fn stats(seed: u64, fast: bool) -> (f32, f32, f32) {
     (path / 40.0, w.metrics().gait_hz(), (vsum / n as f64) as f32)
 }
 
-/// Fast math must not change the behaviour: same crawl speed and gait frequency as exact math.
+/// Fast math must not change the behavior: same crawl speed and gait frequency as exact math.
 /// (A 4e-4 error in the old polynomial made the gait jitter at 7 Hz and slowed the worm 4x.)
 #[test]
-fn fast_math_matches_exact_math_behaviour() {
+fn fast_math_matches_exact_math_behavior() {
     for seed in 1..=2u64 {
         let (exact, fast) = std::thread::scope(|s| {
             let h1 = s.spawn(move || stats(seed, false));

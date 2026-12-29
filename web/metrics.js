@@ -74,7 +74,7 @@ export const PARAM_IDS = Object.keys(PARAM_RANGES);
 /** Plain-language descriptions of the tunings, for the Tunings panel. */
 export const PARAM_HELP = {
   muscle_gain: 'how far the body bends per unit of muscle drive (strength)',
-  proprio_gain: 'how strongly body bending feeds back to the motor neurons (keeps the wave travelling)',
+  proprio_gain: 'how strongly body bending feeds back to the motor neurons (keeps the wave traveling)',
   noise_sigma: 'random drive into the command neurons (spontaneity)',
   gap_scale: 'strength of electrical (gap-junction) coupling between neurons',
   chem_scale: 'strength of chemical synapses',
@@ -86,7 +86,7 @@ export const PARAM_HELP = {
 };
 
 /**
- * Behavioural presets: multipliers on the baseline tuning. Biologically motivated, not fitted:
+ * Behavioral presets: multipliers on the baseline tuning. Biologically motivated, not fitted:
  * well-fed worms dwell, starved worms roam (Gray et al. 2005). The blurbs say what each one does in this worm.
  */
 export const PRESETS = {

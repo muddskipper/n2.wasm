@@ -115,7 +115,7 @@ function turns(heading, min = 30) {
   return out.map((t) => ({ t: +((t.at + W / 2) * HOP).toFixed(1), deg: Math.round(t.deg) }));
 }
 
-/** Steady forward crawling only: 6 s windows that never stop or back up. The gait itself, without the behaviour on top. */
+/** Steady forward crawling only: 6 s windows that never stop or back up. The gait itself, without the behavior on top. */
 function gait(all, still) {
   const W = Math.round(6 / HOP), out = [];
   for (const s of all) {
@@ -125,7 +125,7 @@ function gait(all, still) {
       const v = s.speed.slice(i, i + W), m = quantile(v, 0.5), acc = v.slice(1).map((q, j) => (q - v[j]) / HOP), K = s.curv.slice(i, i + W), col = (k) => K.map((c) => c[k]);
       const front = col(12), rate = front.slice(1).map((q, j) => Math.abs(q - front[j]) / HOP), rms = Math.sqrt(mean(rate.map((q) => q * q)));
       let cross = 0; const mid = col(24), mm = mean(mid); let first = -1, last = -1; for (let j = 1; j < W; j++) if (mid[j - 1] < mm !== mid[j] < mm) { if (first < 0) first = j; else cross++; last = j; }
-      // timing along the body: best delay between neighbouring stations
+      // timing along the body: best delay between neighboring stations
       const lag = (a, b) => { let best = [-2, 0]; const A = col(a), B = col(b), D = Math.round(1.2 / HOP); for (let d = -5; d <= D; d++) { let xy = 0, xx = 0, yy = 0; for (let j = Math.max(0, -d); j < W - Math.max(0, d); j++) { xy += A[j] * B[j + d]; xx += A[j] ** 2; yy += B[j + d] ** 2; } const c = xy / Math.sqrt(xx * yy); if (c > best[0]) best = [c, d]; } return best[1] * HOP; };
       const hz = cross > 0 ? cross / 2 / ((last - first) * HOP) : NaN, total = lag(8, 16) + lag(16, 24) + lag(24, 32) + lag(32, 40);
       out.push({ speed: m, surge: (quantile(v, 0.9) - quantile(v, 0.1)) / m, accel: Math.sqrt(mean(acc.map((a) => a * a))), hz, wavelength: 32 / 48 / (total * hz), width: quantile(s.width.slice(i, i + W), 0.5), snap: quantile(rate, 0.97) / rms, curv: Array.from({ length: 9 }, (_, k) => sd(col(k * 6))) });
@@ -171,7 +171,7 @@ export function parseMidline(text, { fps = 0, tailFirst = false } = {}) {
   });
 }
 
-// The basis file is not included here (see README): without it, only the eigenworm figures are left out.
+// The basis file is not included here (see docs/development.md): without it, only the eigenworm figures are left out.
 const BASIS = new URL('../core/data/eigenworms.txt', import.meta.url);
 export const loadBasis = () => (!existsSync(BASIS) ? null : readFileSync(BASIS, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.trim().split(/\s+/).map(Number)));
 

@@ -266,7 +266,7 @@ fn steps_table(seconds: f32) {
     println!("gates below 0.05 (resting gate is {:.3}): {quiet} of {N_NEURONS}", net.s.iter().cloned().fold(f32::MAX, f32::min));
 }
 
-/// Does a larger integration step change the behaviour? Same seeds and parameters at several dt;
+/// Does a larger integration step change the behavior? Same seeds and parameters at several dt;
 /// compares gait metrics after a 25 s settle, and prints single-thread throughput.
 fn dtstudy() {
     use rayon::prelude::*;
@@ -300,7 +300,7 @@ fn dtstudy() {
     }
 }
 
-/// How well do shapes fit the real posture space (Stephens 2008 eigenworms)? Synthetic travelling
+/// How well do shapes fit the real posture space (Stephens 2008 eigenworms)? Synthetic traveling
 /// waves at several wavelengths, then the simulated worm.
 #[cfg(feature = "posture")]
 fn posture_cmd() {

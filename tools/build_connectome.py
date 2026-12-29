@@ -9,7 +9,7 @@ Inputs in <raw_dir> (untrusted data, never executed):
   neuroml/<NAME>.cell.nml  soma coordinates (for the map layout x axis)
 
 Weights: synapse counts divided by WEIGHT_NORM (documented constant, stored
-normalised in the binary so the simulator needs no further scaling).
+normalized in the binary so the simulator needs no further scaling).
 Chemical CSR rows are POSTsynaptic neurons, columns are presynaptic.
 Gap junctions are symmetrised (mean of the available directions).
 NMJ: chemical edges onto body-wall muscles dBWM/vBWM L/R 1..24 are folded to
@@ -35,7 +35,7 @@ WEIGHT_NORM = 10.0
 N_SEG = 24
 
 # Neurons treated as inhibitory (GABAergic). Everything else is excitatory:
-# a documented simplification (glutamate and peptide signalling are mixed in
+# a documented simplification (glutamate and peptide signaling are mixed in
 # reality). Sources: McIntire et al. 1993; Gendrel et al. 2016.
 GABA = (
     [f"DD{i}" for i in range(1, 7)]
@@ -74,7 +74,7 @@ def soma_ap(raw, names):
 
 
 def soma_xyz(raw, names):
-    """NeuroML soma coordinates, centred and scaled so the largest extent spans [-1, 1]."""
+    """NeuroML soma coordinates, centered and scaled so the largest extent spans [-1, 1]."""
     pts = []
     for n in names:
         txt = open(os.path.join(raw, "neuroml", f"{n}.cell.nml"), encoding="utf-8").read()

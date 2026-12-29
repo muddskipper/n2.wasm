@@ -5,10 +5,10 @@
 //!
 //! Units: mV, ms, pF (C), nS (conductances), pA (currents).
 //!
-//! Integration: per neuron, with the conductances and neighbour voltages frozen
+//! Integration: per neuron, with the conductances and neighbor voltages frozen
 //! at the start of the step, the membrane equation is linear in V_i and is
 //! solved exactly (exponential Euler). The update is a relaxation toward a
-//! convex combination of reversal potentials/neighbour voltages plus I/g, so it
+//! convex combination of reversal potentials/neighbor voltages plus I/g, so it
 //! is stable for any dt and any gain. `s_j` is a first-order synaptic gate
 //! driven by a sigmoid of the presynaptic voltage, also exponential Euler.
 
@@ -43,7 +43,7 @@ pub struct Params {
     /// (a homeostatic assumption, not data), so no neuron starts pinned on or off. 0 = global `v_half`.
     pub homeo: f32,
     /// With `homeo`: how far (mV) the oscillator motor neurons rest below half-activation, so they stay
-    /// quiet until their command interneurons depolarise them.
+    /// quiet until their command interneurons depolarize them.
     pub motor_offset: f32,
     /// Same two currents for the reversal command cell AVA: a plateau (nS) that outlasts its input and an
     /// adaptation (nS, ms) that ends it, plus how far (mV) it rests below half-activation. 0 = off.
@@ -381,7 +381,7 @@ impl Network {
     }
 
     fn refresh_gaps(&mut self) {
-        // A removed cell takes its gap junctions with it; clamped at rest it would drain its neighbours.
+        // A removed cell takes its gap junctions with it; clamped at rest it would drain its neighbors.
         for r in 0..N_NEURONS {
             let mut sum = 0.0;
             for k in self.gap.row(r) {
@@ -485,7 +485,7 @@ impl Network {
         let inv_c = dt_ms / p.c;
         let inv_w = 1.0 / p.v_width;
 
-        // Pass A (vectorisable): gate activation of every neuron from its current voltage.
+        // Pass A (vectorizable): gate activation of every neuron from its current voltage.
         for ((a, &v), &vh) in self.act.iter_mut().zip(&self.v).zip(&self.vh) {
             *a = Self::sig::<FAST>((v - vh) * inv_w);
         }
@@ -519,7 +519,7 @@ impl Network {
             self.num_tot[i] = num;
         }
 
-        // Pass C (vectorisable): exponential-Euler membrane update; ablated neurons are clamped.
+        // Pass C (vectorizable): exponential-Euler membrane update; ablated neurons are clamped.
         for i in 0..N_NEURONS {
             let g = self.g_tot[i];
             let v_inf = self.num_tot[i] / g;

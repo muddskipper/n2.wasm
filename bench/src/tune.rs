@@ -1,9 +1,9 @@
 //! Offline search for the global gains that make crawling emerge.
 //! (mu, lambda) evolution strategy in log-space, rayon-parallel, deterministic seeds.
 //!
-//! The score rewards what the behaviour tests check, and explicitly punishes the
+//! The score rewards what the behavior tests check, and explicitly punishes the
 //! degenerate solution where every motor neuron fires in phase (dorsal/ventral not
-//! alternating, a pulsing standing bend instead of a travelling wave).
+//! alternating, a pulsing standing bend instead of a traveling wave).
 
 use celegan_core::body::NSEG;
 use celegan_core::neurons::Rng;
@@ -59,7 +59,7 @@ fn soft_z2(z: f32) -> f32 {
     if a < 3.0 { a * a } else { 9.0 + 6.0 * (a - 3.0) }
 }
 
-/// The browser's default neural step (see docs/perf.md: behaviour changes <1% against 0.1 ms).
+/// The browser's default neural step (see docs/perf.md: behavior changes <1% against 0.1 ms).
 const DT: f32 = 0.25;
 /// Steps in 100 ms.
 const S100: usize = (100.0 / DT) as usize;
@@ -70,7 +70,7 @@ fn run_ms(w: &mut World, ms: f32) {
     }
 }
 
-/// Integrated progress of the body centre along the instantaneous heading.
+/// Integrated progress of the body center along the instantaneous heading.
 struct Progress {
     last: (f32, f32),
     pub p: f32,

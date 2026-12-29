@@ -27,7 +27,7 @@ fn peak_after(stim: Option<&str>, watch: &str) -> f32 {
     peak
 }
 
-/// Firing a neuron from the viewer must visibly depolarise it, and only for a short pulse.
+/// Firing a neuron from the viewer must visibly depolarize it, and only for a short pulse.
 #[test]
 fn stimulating_a_neuron_fires_it() {
     for n in ["AVAL", "DB3", "ASEL"] {

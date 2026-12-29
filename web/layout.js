@@ -56,7 +56,7 @@ export function clampZoom(z) {
 }
 
 /**
- * A 1-2-5 scale bar near `targetPx` wide. `pxPerMm` is screen pixels per millimetre
+ * A 1-2-5 scale bar near `targetPx` wide. `pxPerMm` is screen pixels per millimeter
  * (the simulated adult is about 1 mm long, so 1 body length = 1 mm).
  */
 export function niceScaleBar(pxPerMm, targetPx) {
@@ -85,7 +85,7 @@ export function stereoShift(eye, height) {
 /** Advance the simulation only while someone can see it and has not paused it. */
 export const shouldRun = ({ userPaused, tabHidden, onScreen }) => !userPaused && !tabHidden && onScreen;
 
-/** Speed of the body centre along the body axis, + toward the head. Lengths in body lengths, `secs` simulated. */
+/** Speed of the body center along the body axis, + toward the head. Lengths in body lengths, `secs` simulated. */
 export function axialSpeed(prev, cur, head, secs) {
   const ux = head.x - cur.x, uy = head.y - cur.y;
   return ((cur.x - prev.x) * ux + (cur.y - prev.y) * uy) / (Math.hypot(ux, uy) || 1) / secs;

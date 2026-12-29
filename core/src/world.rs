@@ -253,17 +253,17 @@ const ADAPT_MIN_MS: f32 = 1500.0;
 const ADAPT_MAX_MS: f32 = 40_000.0;
 /// The motor neurons of the head and neck sit on a saturated plateau in this network and carry no
 /// rhythm, so the head would stay straight. In the animal the head is the leading edge of the same
-/// travelling wave, so the first HEAD_REF segments are driven by the wave measured at segment
+/// traveling wave, so the first HEAD_REF segments are driven by the wave measured at segment
 /// HEAD_REF, advanced in phase by PHASE_PER_SEG per segment (wavelength about 1.2 body lengths over
 /// 24 segments) at the gait angular frequency. Advancing a sinusoid by phi is x cos(phi) + x' sin(phi) / w.
 const HEAD_REF: usize = 9;
-/// Food and temperature input (pA per unit of relative change, pA per degC/s) while the behaviour layer is on.
+/// Food and temperature input (pA per unit of relative change, pA per degC/s) while the behavior layer is on.
 const DECIDE_SMELL_PA: f32 = 30.0;
 const DECIDE_WARMTH_PA: f32 = 40.0;
 /// AVB voltage (mV) at the plain crawl, and how much pace follows from each mV around it.
 const AVB_CRUISE_MV: f32 = -17.8;
 const PACE_PER_MV: f32 = 0.1;
-/// Part of the feeding amplitude cut that remains while the behaviour layer slows the worm on food instead.
+/// Part of the feeding amplitude cut that remains while the behavior layer slows the worm on food instead.
 const DECIDE_FEED_CUT: f32 = 0.5;
 /// Head this close to the middle of the food (BL) counts as on the lawn.
 const DECIDE_LAWN_RADIUS: f32 = 0.6;
@@ -290,8 +290,8 @@ impl Thermal {
         -((t - self.tc) / THERMO_WIDTH).tanh()
     }
 }
-/// The scripted parts of the model: behaviour imposed by formula instead of coming out of the wiring.
-/// Runtime switches so each one can be measured and turned off. Defaults are the shipped behaviour.
+/// The scripted parts of the model: behavior imposed by formula instead of coming out of the wiring.
+/// Runtime switches so each one can be measured and turned off. Defaults are the shipped behavior.
 #[derive(Clone, Copy, Debug)]
 pub struct Shortcuts {
     /// Gain of the head-wave extension (0 = the head is driven only by its own muscles).
@@ -415,7 +415,7 @@ pub struct World {
     reversals: u32,
     rev_check_ms: f64,
     groups: Groups,
-    /// The behaviour layer (see `decide.rs`); None = the plain crawl.
+    /// The behavior layer (see `decide.rs`); None = the plain crawl.
     decide: Option<Decider>,
     seed: u64,
     pace: f32,
@@ -481,7 +481,7 @@ impl World {
         World::with_params(seed, WorldParams::default())
     }
 
-    /// The launched worm; with the `page` feature, the worm the page shows (smooth crawl, and the behaviour layer
+    /// The launched worm; with the `page` feature, the worm the page shows (smooth crawl, and the behavior layer
     /// from the end of the page's hidden start), so that tests and experiments can run on it unchanged.
     pub fn with_params(seed: u64, wp: WorldParams) -> World {
         let mut w = World::launched(seed, wp);
@@ -646,7 +646,7 @@ impl World {
             self.net.override_edge(ix(pre), ix(post), true, wp.cmd_mutual);
         }
         // Assumed: touch cells inhibit the opposing command neurons through their chemical synapses. The connectome
-        // gives no signs; Wicks et al. 1996 likewise had to predict this circuit's signs from behaviour.
+        // gives no signs; Wicks et al. 1996 likewise had to predict this circuit's signs from behavior.
         for (pres, posts) in [(&["ALML", "ALMR", "AVM"][..], ["AVBL", "AVBR", "PVCL", "PVCR"]), (&["PLML", "PLMR"][..], ["AVAL", "AVAR", "AVDL", "AVDR"])] {
             for pre in pres {
                 for post in posts {
@@ -713,7 +713,7 @@ impl World {
         self.net.set_ablated(neuron, on);
     }
 
-    /// Switch the slow behaviour layer on or off (off = the plain crawl).
+    /// Switch the slow behavior layer on or off (off = the plain crawl).
     pub fn set_deciding(&mut self, on: bool) {
         self.decide = on.then(|| Decider::new(self.seed));
         (self.pace, self.avb_slow) = (1.0, AVB_CRUISE_MV);
@@ -735,7 +735,7 @@ impl World {
     pub fn pace(&self) -> f32 {
         self.pace
     }
-    /// ASEL against ASER, and AFD: the voltages the behaviour layer reads.
+    /// ASEL against ASER, and AFD: the voltages the behavior layer reads.
     pub fn smell_mv(&self) -> f32 {
         self.net.v[self.idx.ase[0]] - self.net.v[self.idx.ase[1]]
     }
@@ -743,7 +743,7 @@ impl World {
         0.5 * (self.net.v[self.idx.afd[0]] + self.net.v[self.idx.afd[1]])
     }
 
-    /// One update of the behaviour layer: read the sensory neurons and AVB, set the pace.
+    /// One update of the behavior layer: read the sensory neurons and AVB, set the pace.
     fn decide_update(&mut self, bdt: f32, steer: f32) {
         let h = self.body.head();
         let on_food = self.food.map_or(false, |(x, y)| (h.0 - x).hypot(h.1 - y) < DECIDE_LAWN_RADIUS);
@@ -825,7 +825,7 @@ impl World {
         self.c_prev = self.concentration();
         self.chemo_rate = 0.0;
         // a new lawn is a new scene: start adapted to it, so dropping food is not itself a signal
-        // (with the behaviour layer on it is one: that is how the worm notices it)
+        // (with the behavior layer on it is one: that is how the worm notices it)
         if self.decide.is_none() {
             (self.c_fast, self.c_slow) = (self.c_prev, self.c_prev);
         }
@@ -853,7 +853,7 @@ impl World {
         self.net.noise_enabled(on);
     }
 
-    /// Polynomial exp/sigmoid in the neuron kernel (on by default; matches exact math's behaviour, see tests/fastmath_speed.rs).
+    /// Polynomial exp/sigmoid in the neuron kernel (on by default; matches exact math's behavior, see tests/fastmath_speed.rs).
     pub fn set_fast_math(&mut self, on: bool) {
         self.net.set_fast_math(on);
     }
@@ -944,7 +944,7 @@ impl World {
             }
         }
         // AFD: the left and right endings each report their own temperature relative to the head
-        // centre, signed by whether the animal is colder or warmer than its cultivation temperature.
+        // center, signed by whether the animal is colder or warmer than its cultivation temperature.
         if let (Some(th), Some((l, r)), Some(t)) = (self.thermal, self.afd_temperatures(), self.head_temperature()) {
             let seek = th.seek(t);
             self.i_ext[self.idx.afd[0]] += THERMO_GAIN * seek * (l - t) / AFD_HALF_SPAN * 0.1;
@@ -960,7 +960,7 @@ impl World {
             }
         }
         if smell_pa > 0.0 {
-            // ON cells (ASEL, AWA) depolarise when food rises, OFF cells (ASER, AWC) when it falls
+            // ON cells (ASEL, AWA) depolarize when food rises, OFF cells (ASER, AWC) when it falls
             let r = smell_pa * self.food_contrast();
             for i in [self.idx.ase[0], self.idx.awa[0], self.idx.awa[1]] {
                 self.i_ext[i] += r;
@@ -998,7 +998,7 @@ impl World {
         if let Some(g) = self.glide {
             self.net.gait_pace = self.pace * g.pace;
         }
-        let gdt = bdt * self.pace; // the rhythm's own clock; equal to bdt unless the behaviour layer changes the pace
+        let gdt = bdt * self.pace; // the rhythm's own clock; equal to bdt unless the behavior layer changes the pace
         // Muscles from motor-neuron voltage through the NMJs.
         let (vh, rest) = (self.net.vh(), self.net.rest());
         let mut input = [0.0f32; 2 * NSEG];
@@ -1025,8 +1025,8 @@ impl World {
                 steer = d.neck;
                 (cast, amp, cut) = (d.cast, d.amp, self.shortcuts.feed_slow * DECIDE_FEED_CUT * d.settled);
             }
-            // Neighbouring body-wall muscles are gap-junction coupled, so their activation is
-            // spatially smoothed ([1 2 1] / 4, renormalised at the ends). This also closes the
+            // Neighboring body-wall muscles are gap-junction coupled, so their activation is
+            // spatially smoothed ([1 2 1] / 4, renormalized at the ends). This also closes the
             // stiff patch where the head and body motor neurons hand over.
             let mut diff = [0.0f32; NSEG];
             for k in 0..NSEG {

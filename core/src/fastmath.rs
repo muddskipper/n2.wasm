@@ -1,5 +1,5 @@
 //! Cheap exp and sigmoid for the inner loop. Accuracy: `fast_exp` relative error below 1e-6 on
-//! [-20, 5], `fast_sigmoid` absolute error below 1e-6. Branch-free so LLVM can vectorise them.
+//! [-20, 5], `fast_sigmoid` absolute error below 1e-6. Branch-free so LLVM can vectorize them.
 
 /// e^x via range reduction to |f| <= 0.5 (so the polynomial is evaluated where it is most accurate and
 /// the result is continuous across ranges), a degree-6 Taylor polynomial for 2^f, then an exponent

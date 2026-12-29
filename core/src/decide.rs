@@ -1,4 +1,4 @@
-//! Slow behaviour layer above the crawl: when to run, linger, pause, look around and turn. Off by default.
+//! Slow behavior layer above the crawl: when to run, linger, pause, look around and turn. Off by default.
 //!
 //! Hand-set, not wiring. It reads simulated neurons (the smell cells ASEL/ASER, the temperature cell AFD) and acts
 //! through one (AVB: it injects current there, and the crawl's pace follows AVB's voltage). Timing, head casts and
@@ -6,7 +6,7 @@
 //!
 //! What it imitates, from the abstracts of: Flavell et al. 2013 (long-lasting roaming and dwelling states); Gray et
 //! al. 2005 (turns at irregular intervals, local search after food is gone); Ohkubo et al. 2010 (curving within runs
-//! has a long-tailed distribution, modelled with multiplicative noise); Li et al. 2026 (fast head casts on top of the
+//! has a long-tailed distribution, modeled with multiplicative noise); Li et al. 2026 (fast head casts on top of the
 //! slow body bend, biasing direction). The numbers below were set by eye. States last seconds here so that a visitor
 //! can see them.
 

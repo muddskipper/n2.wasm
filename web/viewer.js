@@ -192,7 +192,7 @@ function paint(now) {
   const z = Math.sqrt(S.zoom) * (area.w < 500 ? 0.72 : 1);
   for (let b = 0; b < 6; b++) { gl.uniform1f(n.u.look, (3.1 + b * 1.05) * z); for (const [s, c] of RUNS[b]) gl.drawArrays(gl.POINTS, s, c); }
 }
-/** Cells drawn in six size classes, as runs of neighbouring indices. */
+/** Cells drawn in six size classes, as runs of neighboring indices. */
 const RUNS = Array.from({ length: 6 }, () => []);
 nodeSize.forEach((s, i) => { const r = RUNS[Math.min(5, Math.max(0, Math.round((s - 2.2) / 0.9)))], l = r[r.length - 1]; if (l && l[0] + l[1] === i) l[1]++; else r.push([i, 1]); });
 

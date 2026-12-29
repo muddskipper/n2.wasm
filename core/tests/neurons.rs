@@ -172,8 +172,8 @@ fn edge_override_flips_sign_and_scales() {
     let exc = drive(false, 1.0);
     let inh = drive(true, 1.0);
     let exc_half = drive(false, 0.5);
-    assert!(exc > 0.5, "excitatory edge should depolarise: {exc}");
-    assert!(inh < -0.5, "overridden edge should hyperpolarise: {inh}");
+    assert!(exc > 0.5, "excitatory edge should depolarize: {exc}");
+    assert!(inh < -0.5, "overridden edge should hyperpolarize: {inh}");
     assert!(exc_half > 0.0 && exc_half < exc, "scaled edge should be weaker: {exc_half} vs {exc}");
     let mut net = Network::new(&two_neuron_chem(1.0), Params::default(), 1);
     assert!(!net.override_edge(5, 1, true, 1.0), "no such edge must report false");
@@ -228,7 +228,7 @@ fn ablated_neuron_does_not_drain_its_gap_partners() {
         .filter(|&i| !ava.contains(&i) && c.gap.row(i).any(|k| ava.contains(&(c.gap.col[k] as usize))))
         .find(|&i| c.names[i].starts_with("DA"))
         .expect("AVA is gap-coupled to a DA neuron");
-    // depolarise everything except AVA by the same current: with no drain, all sit at E_leak + I / g_leak
+    // depolarize everything except AVA by the same current: with no drain, all sit at E_leak + I / g_leak
     let mut i_ext = vec![1.0f32; N_NEURONS];
     ava.iter().for_each(|&i| i_ext[i] = 0.0);
     for _ in 0..20_000 {
