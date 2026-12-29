@@ -89,47 +89,48 @@ fn reversed(o: &Out) -> bool {
     o.reversals > 0.5 || o.worst3 < -0.1
 }
 
-/// Returns (passes, seeds) for a row.
-fn run_row(r: &Row) -> usize {
+/// For each start: did it match, and the number the paper's table shows (lowest net movement in any 3 s, or for the
+/// last row the share of the normal distance).
+fn run_row(r: &Row) -> Vec<(bool, f32)> {
     SEEDS
         .par_iter()
         .map(|&seed| {
-            let ok = match r.expect {
+            match r.expect {
                 Expect::FireReverses | Expect::FireNoReverse => {
                     let mut w = settle(seed, &[]);
                     for n in r.neurons {
                         let i = w.neuron_index(n).unwrap();
                         w.stimulate(i);
                     }
-                    let fired = reversed(&watch(&mut w, 10.0));
-                    fired == (r.expect == Expect::FireReverses)
+                    let o = watch(&mut w, 10.0);
+                    (reversed(&o) == (r.expect == Expect::FireReverses), o.worst3)
                 }
                 Expect::AblatedNoReversal | Expect::AblatedStillReverses => {
                     let mut w = settle(seed, r.neurons);
                     w.poke(Site::Head);
-                    let rev = reversed(&watch(&mut w, 10.0));
-                    rev == (r.expect == Expect::AblatedStillReverses)
+                    let o = watch(&mut w, 10.0);
+                    (reversed(&o) == (r.expect == Expect::AblatedStillReverses), o.worst3)
                 }
                 Expect::AblatedSlower => {
                     let ctrl = watch(&mut settle(seed, &[]), 10.0).progress;
                     let abl = watch(&mut settle(seed, r.neurons), 10.0).progress;
-                    abl < 0.6 * ctrl
+                    (abl < 0.6 * ctrl, abl / ctrl)
                 }
-            };
-            ok as usize
+            }
         })
-        .sum()
+        .collect()
 }
 
 pub fn run() {
     let mut total = 0;
     let mut rows_ok = 0;
     for r in ROWS {
-        let k = run_row(r);
+        let starts = run_row(r);
+        let k = starts.iter().filter(|s| s.0).count();
         total += k;
         let ok = k * 2 > SEEDS.len();
         rows_ok += ok as usize;
-        println!("{} {}/{}  {:?} {:?}  -- {}", if ok { "PASS" } else { "FAIL" }, k, SEEDS.len(), r.neurons, r.expect, r.source);
+        println!("{} {}/{}  {:.2?}  {:?} {:?}  -- {}", if ok { "PASS" } else { "FAIL" }, k, SEEDS.len(), starts.iter().map(|s| s.1).collect::<Vec<_>>(), r.neurons, r.expect, r.source);
     }
     println!("rows passed {rows_ok}/{}  (seed-level {total}/{})", ROWS.len(), ROWS.len() * SEEDS.len());
 }

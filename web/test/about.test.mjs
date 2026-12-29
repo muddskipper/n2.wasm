@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { renderDoc } from '../../tools/build_about.mjs';
 
 test('inline and display math render through KaTeX and leave no raw dollar delimiters', () => {
@@ -57,4 +58,23 @@ test('the title and a leading blockquote (abstract) are extracted', () => {
   assert.equal(r.title, 'My Title');
   assert.ok(r.abstract.includes('Abstract text here.'));
   assert.ok(!r.body.includes('Abstract text here.'));
+});
+
+test("the abstract's abstract is lifted out above the abstract", () => {
+  const r = renderDoc("# T\n\n**The abstract's abstract.** It crawls.\n\n> Longer.\n\n## 1. A\n\nx\n");
+  assert.ok(r.tldr.includes('It crawls.'));
+  assert.ok(r.abstract.includes('Longer.'));
+  assert.ok(!r.body.includes('It crawls.') && !r.body.includes('Longer.'));
+  assert.equal(renderDoc('# T\n\n> A.\n\nx\n').tldr, '');
+});
+
+test('every figure the write-up names is on disk and described', () => {
+  const html = readFileSync(new URL('../about.html', import.meta.url), 'utf8');
+  const imgs = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+  assert.ok(imgs.length > 0);
+  for (const i of imgs) {
+    assert.ok(existsSync(new URL('../' + i.match(/src="([^"]+)"/)[1], import.meta.url)), i);
+    assert.match(i, /alt="[^"]+"/);
+    assert.match(i, /width="\d+" height="\d+"/);
+  }
 });

@@ -1,5 +1,7 @@
 mod diag;
 mod literature;
+#[cfg(feature = "page")]
+mod paper;
 #[cfg(feature = "posture")]
 mod tune;
 use celegan_core::world::{Site, World, WorldParams};
@@ -72,6 +74,8 @@ fn main() {
         Some("dtstudy") => dtstudy(),
         Some("chemo") => chemo(),
         Some("literature") => literature::run(),
+        #[cfg(feature = "page")]
+        Some("paper") => paper::go(args.get(2).expect("output folder"), args.get(3).map(|s| s.as_str())),
         Some("signs") => diag::signs(args.get(2).expect("edge list path")),
         Some("command") => diag::command(),
         Some("hold") => diag::hold(),

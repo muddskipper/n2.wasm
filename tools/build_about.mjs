@@ -62,6 +62,13 @@ export function renderDoc(md) {
   const t = md.match(/^\s*#\s+(.+)\n/);
   const title = t ? t[1].trim() : '';
   if (t) md = md.slice(t[0].length);
+  // an optional one-liner between the title and the abstract: **The abstract's abstract.** ...
+  let tldrMd = '';
+  const s = md.match(/^\s*\*\*The abstract's abstract\.\*\*\s*([^\n]+)\n/);
+  if (s) {
+    tldrMd = s[1];
+    md = md.slice(s[0].length);
+  }
   let abstractMd = '';
   const a = md.match(/^\s*((?:>.*\n?)+)/);
   if (a) {
@@ -84,7 +91,8 @@ export function renderDoc(md) {
   }
   body = linkCitations(body);
   const abstract = abstractMd ? linkCitations(convert(abstractMd)) : '';
-  return { title, abstract, body, toc };
+  const tldr = tldrMd ? convert(tldrMd) : '';
+  return { title, tldr, abstract, body, toc };
 }
 
 const CSS = `
@@ -108,6 +116,9 @@ header.title .meta { font:.85rem system-ui,sans-serif; color:var(--dim); }
 .abstract { margin:0 0 2.2rem; padding:1rem 1.3rem; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); font-size:.95rem; line-height:1.55; }
 .abstract::before { content:"Abstract"; display:block; font:700 .72rem system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-bottom:.35rem; }
 .abstract p { margin:.4rem 0; }
+.tldr { max-width:33rem; margin:0 auto 2rem; text-align:center; font-size:1.28rem; line-height:1.42; font-style:italic; text-wrap:balance; }
+.tldr::before { content:"The abstract\\2019s abstract"; display:block; font:700 .72rem system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin-bottom:.45rem; }
+.tldr p { margin:0; }
 article { hyphens:auto; }
 article p { margin:.85rem 0; text-align:justify; }
 h2 { font-size:1.35rem; margin:2.6rem 0 .5rem; padding-bottom:.25rem; border-bottom:1px solid var(--rule); font-weight:600; }
@@ -125,16 +136,37 @@ figure { margin:1.8rem 0; }
 figure svg { width:100%; height:auto; display:block; }
 figcaption { font-size:.86rem; line-height:1.45; color:var(--dim); margin-top:.5rem; text-align:left; }
 figcaption b { color:var(--ink); }
+figure img { display:block; width:100%; height:auto; }
+figure.pair { display:grid; grid-template-columns:1fr 1fr; gap:.4rem 1.2rem; align-items:start; }
+figure.pair figcaption { grid-column:1 / -1; }
+figure.one img { max-width:27rem; margin:0 auto; }
+figure.loop svg { max-width:27rem; margin:0 auto; }
+@media (min-width:1100px) { figure.pair { margin-left:-1.5rem; margin-right:-1.5rem; } figure.pair figcaption { padding:0 1.5rem; } }
+@media (max-width:560px) { figure.pair { grid-template-columns:1fr; } }
+summary { cursor:pointer; color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; padding:.35rem 0; }
+article > details > summary { font-size:1rem; }
+footer .ai { margin:.7rem 0 0; }
 ol.refs, h2#references + ol { font-size:.88rem; line-height:1.45; padding-left:1.6rem; }
 h2#references + ol li { margin:.35rem 0; padding-left:.2rem; }
 li:target { background:#fff4d6; }
 blockquote { margin:1rem 0; padding:.1rem 1rem; border-left:3px solid var(--rule); color:var(--dim); }
 footer { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); font:.8rem/1.5 system-ui,sans-serif; color:var(--dim); }
-@media (max-width:700px) { table { display:block; overflow-x:auto; } thead th, tbody td { padding-left:.5rem; padding-right:.5rem; } article p { text-align:left; } code { overflow-wrap:anywhere; } .katex-display > .katex > .katex-html { width:max-content; min-width:100%; padding-right:3.2em; } }
+@media (max-width:700px) { table { display:block; overflow-x:auto; } thead th, tbody td { padding-left:.5rem; padding-right:.5rem; } article p { text-align:left; } code { overflow-wrap:anywhere; } .katex-display > .katex > .katex-html { width:max-content; min-width:100%; padding-right:2.6em; } .katex-display { font-size:.93em; } }
 @media print { nav.top, aside.toc { display:none; } body { background:#fff; font-size:11pt; } .layout { display:block; padding:0; } a { color:inherit; } }
 `;
 
-export function page({ title, abstract, body, toc }) {
+/** Give each local PNG its width and height, so the text does not jump while pictures load. */
+function sizeImages(html, webDir) {
+  return html.replace(/<img src="(?:\.\.\/web\/)?(figures\/[^"]+\.png)"/g, (_, src) => {
+    const png = readFileSync(join(webDir, src));
+    return `<img src="${src}" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}" loading="lazy" decoding="async"`;
+  });
+}
+
+// How AI was used. The wording is the author's and still being settled: change it only with their word.
+const AI_NOTE = `Did AI make this? Yes, with me. I make a lot of things myself, and I understand what's happening in the rest pretty well. Built with Claude Code.`;
+
+export function page({ title, tldr, abstract, body, toc }) {
   const tocHtml = toc.map((t) => `<a href="#${t.id}">${t.text}</a>`).join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -147,11 +179,12 @@ export function page({ title, abstract, body, toc }) {
 <aside class="toc"><b>Contents</b>${tocHtml}</aside>
 <main>
 <header class="title"><h1>${title.replace(/\*(.+?)\*/g, '<i>$1</i>')}</h1><div class="meta">A 302-neuron <i>C. elegans</i> connectome simulation in Rust, WebAssembly and WebGL2</div></header>
+${tldr ? `<div class="tldr">${tldr}</div>` : ''}
 ${abstract ? `<div class="abstract">${abstract}</div>` : ''}
 <article>
 ${body}
 </article>
-<footer>Wiring data: Cook et al., <i>Nature</i> 571, 63&ndash;71 (2019), from the file in OpenWorm's <a href="https://github.com/openworm/ConnectomeToolbox">ConnectomeToolbox</a>. Neuron positions: OpenWorm's <a href="https://github.com/openworm/c302">c302</a>. Both OpenWorm repositories are under the MIT licence (<a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a>, <a href="vendor/openworm/LICENSE-c302.txt">c302</a>). Mathematics typeset with KaTeX (<a href="vendor/katex/LICENSE">MIT licence</a>).</footer>
+<footer>Wiring data: Cook et al., <i>Nature</i> 571, 63&ndash;71 (2019), from the file in OpenWorm's <a href="https://github.com/openworm/ConnectomeToolbox">ConnectomeToolbox</a>. Neuron positions: OpenWorm's <a href="https://github.com/openworm/c302">c302</a>. Both OpenWorm repositories are under the MIT licence (<a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a>, <a href="vendor/openworm/LICENSE-c302.txt">c302</a>). Mathematics typeset with KaTeX (<a href="vendor/katex/LICENSE">MIT licence</a>). Worm recordings in the figures: Schafer lab, Open Worm Movement Database, CC BY 4.0, resampled and rescaled (<a href="#appendix-b-every-number">list</a>).<p class="ai">${AI_NOTE}</p></footer>
 </main>
 </div>
 </body></html>
@@ -171,7 +204,7 @@ function vendorKatex() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const md = readFileSync(join(ROOT, 'docs/how-it-works.md'), 'utf8');
-  writeFileSync(join(ROOT, 'web/about.html'), page(renderDoc(md)));
+  writeFileSync(join(ROOT, 'web/about.html'), sizeImages(page(renderDoc(md)), join(ROOT, 'web')));
   vendorKatex();
   console.log('wrote web/about.html and web/vendor/katex');
 }
