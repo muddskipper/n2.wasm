@@ -24,7 +24,7 @@
       <p>I used 11 recordings of real worms to fit the way it crawls. It's all driven by the neurons, <span class="ring">with some exceptions<svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M22 12C70 1 150 2 184 14c22 11 6 27-44 31C88 49 18 46 8 31 0 17 40 6 112 5"/></svg></span></p></div>
     <svg class="arrow" viewBox="0 0 200 150" aria-hidden="true"><path d="M6 128c34 14 74 6 88-22 11-23-4-42-20-34-17 9-6 37 19 34 36-4 62-32 88-76"/><path d="M151 37c12-1 22-5 31-10 0 12 3 23 8 33"/></svg>
     <div><h2>What's fake</h2>
-      <p>I had to inject some impulses to make things happen. Pausing, turning and steering toward food are nudges from my own code, and so is part of the head's swing.</p>
+      <p>I had to inject some impulses to make things happen. Pausing, turning and steering toward food are nudges from my own code, and so is part of the head's swing. Without that swing, the worm crawls backward.</p>
       <p>There's also some random noise added to a few of the neurons.</p>
       <p>The map doesn't say which connections excite and which ones inhibit, so most of that is assumed.</p>
       <p>One of the things I couldn't get working was the reversal response, where a worm backs up when its head is touched.</p></div></section>
@@ -45,7 +45,7 @@
       <tr><th>Updates per second</th><td>4,000</td><td>30</td><td></td></tr>
       <tr><th>Program size</th><td>242 KB</td><td>11 KB</td><td></td></tr>
       <tr><th>Body lengths per second</th><td>0.16</td><td>0.21</td><td>0.16</td></tr>
-      <tr><th>Bends per second</th><td>0.31</td><td>0.41</td><td>0.32</td></tr>
+      <tr><th>Bends per second</th><td>0.33</td><td>0.41</td><td>0.32</td></tr>
       <tr><th>Times it backs up per minute</th><td>0</td><td>4.4</td><td>4.7</td></tr></tbody></table></div>
       <p class="note">Measured on my PC, one processor thread, both in WebAssembly. Real worms are recordings I didn't tune on.</p></section>
     <section class="why"><h2>Why WebAssembly</h2>
