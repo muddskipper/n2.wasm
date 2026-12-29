@@ -1,6 +1,10 @@
 # C. elegans connectome, running live in the browser
 
-A simulation of the 302-neuron nervous system of the worm *C. elegans*, wired from Cook et al. 2019, driving a crawling worm on a 2D plate. The core is Rust compiled to WebAssembly and run in a Web Worker. The page draws the worm with WebGL2 and has a full-screen neuron viewer where you can click any neuron to fire or silence it. Built with Claude Code.
+A simulation of the 302-neuron nervous system of the worm *C. elegans*, wired from Cook et al. 2019, driving a crawling worm on a 2D plate. The core is Rust compiled to WebAssembly and run in a Web Worker. The page draws the worm with WebGL2 and has a full-screen neuron viewer where you can click any neuron to fire or silence it. It runs live at [henryo.net/worm](https://henryo.net/worm/).
+
+## Did AI make this?
+
+Yes, with me. I make a lot of things myself, and I understand what's happening in the rest pretty well. Built with Claude Code.
 
 ## Score
 
@@ -38,7 +42,7 @@ Expect some failures. They are known and left as they are:
 
 - Core tests: 49 pass, 1 fails (`stimulating_a_neuron_fires_it`).
 - Core tests on the page's worm: 46 pass, 4 fail (that one, two food-sensing tests and `larger_steps_keep_the_gait`).
-- Page tests: 50 pass, 2 fail (the crawl check on seeds 1 and 2, once for each build).
+- Page tests: 52 pass, 2 fail (the crawl check on seeds 1 and 2, once for each build).
 - Published experiments: 6 of 14 pass, with the caveat under Score.
 
 ## Folder map
@@ -47,7 +51,7 @@ Expect some failures. They are known and left as they are:
 |---|---|
 | `core/` | The simulation: neurons, wiring, muscles, body, plate, behaviour. `core/data/` has the wiring and the tuned settings |
 | `wasm/` | The layer that exposes the core to the browser |
-| `web/` | The page: the live worm (`engine.js`, `worm-looks.js`), the neuron viewer (`viewer.js`), tests. `web/about.html` is generated from `docs/how-it-works.md` |
+| `web/` | The page: the live worm (`engine.js`, `worm-looks.js`), the neuron viewer (`viewer.js`), tests. `web/about.html` is generated from `docs/how-it-works.md`, and its figures are in `web/figures/` |
 | `bench/` | Command-line experiments, including the 14 published ones |
 | `tools/` | Scripts that build the wiring file and the viewer's copy of it (`build_connections.py`), place the neurons on the body (`build_positions.py`), fetch the recordings and measure worms. `tools/raw/SOURCES.md` lists data sources |
 | `docs/` | The technical write-up and speed notes |
@@ -55,7 +59,8 @@ Expect some failures. They are known and left as they are:
 
 ## What is not included
 
-- **Raw downloads and worm recordings.** `tools/raw/SOURCES.md` has the links and checksums. You do not need them to build or run the page.
+- **The simple worm with no neurons** that the page and write-up compare this one with.
+- **Raw downloads and worm recordings.** `tools/raw/SOURCES.md` has the links and checksums. You do not need them to build or run the page. Some figures are drawn from the recordings.
 - **`core/data/eigenworms.txt`**, a table of real worm shapes (Stephens et al. 2008), because we found no terms for reusing it. The page does not use it. The code that does (`core/src/posture.rs`, and the bench commands `posture`, `score` and `tune`) is off unless you add the file and `--features posture`.
 
 ## Data sources
@@ -71,4 +76,4 @@ The project's own code is under the MIT licence (`LICENSE`). That licence does n
 
 - **OpenWorm** files (the wiring file and neuron positions): MIT, texts in `web/vendor/openworm/`. That is OpenWorm's licence for its repositories, not a statement by the authors of the wiring data. For the wiring data, credit Cook et al., *Nature* 571, 63-71 (2019).
 - **KaTeX:** MIT, `web/vendor/katex/LICENSE`.
-- **Worm recordings** (not included): CC BY 4.0, Open Worm Movement Database, Schafer lab; Yemini et al., doi:10.1038/nmeth.2560.
+- **Worm recordings** (the files are not included, but `kymo-real.png`, `speed.png` and Figure 1 of the write-up are drawn from them, resampled and scaled): CC BY 4.0, Open Worm Movement Database, Schafer lab; Yemini et al., doi:10.1038/nmeth.2560.
