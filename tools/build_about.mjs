@@ -184,7 +184,7 @@ ${abstract ? `<div class="abstract">${abstract}</div>` : ''}
 <article>
 ${body}
 </article>
-<footer>Wiring data: Cook et al., <i>Nature</i> 571, 63&ndash;71 (2019), from the file in OpenWorm's <a href="https://github.com/openworm/ConnectomeToolbox">ConnectomeToolbox</a>. Neuron positions: OpenWorm's <a href="https://github.com/openworm/c302">c302</a>. Both OpenWorm repositories are under the MIT licence (<a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a>, <a href="vendor/openworm/LICENSE-c302.txt">c302</a>). Mathematics typeset with KaTeX (<a href="vendor/katex/LICENSE">MIT licence</a>). Worm recordings in the figures: Schafer lab, Open Worm Movement Database, CC BY 4.0, resampled and rescaled (<a href="#appendix-b-every-number">list</a>).<p class="ai">${AI_NOTE}</p></footer>
+<footer>Wiring data: Cook et al., <i>Nature</i> 571, 63&ndash;71 (2019), from the file in OpenWorm's <a href="https://github.com/openworm/ConnectomeToolbox">ConnectomeToolbox</a>. Neuron positions: OpenWorm's <a href="https://github.com/openworm/c302">c302</a>. Both OpenWorm repositories are under the MIT license (<a href="vendor/openworm/LICENSE-ConnectomeToolbox.txt">ConnectomeToolbox</a>, <a href="vendor/openworm/LICENSE-c302.txt">c302</a>). Mathematics typeset with KaTeX (<a href="vendor/katex/LICENSE">MIT license</a>). Worm recordings in the figures: Schafer lab, Open Worm Movement Database, CC BY 4.0, resampled and rescaled (<a href="#appendix-b-every-number">list</a>).<p class="ai">${AI_NOTE}</p></footer>
 </main>
 </div>
 </body></html>

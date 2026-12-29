@@ -2,11 +2,11 @@
 
 **The abstract's abstract.** I gave a worm's 302 neurons a body. It crawls like a real worm. The neurons deserve less of the credit than you would hope.
 
-> The nematode *C. elegans* was the first animal to have its whole nervous system mapped, neuron by neuron, and that map has since been redrawn in much more detail [1]. This note asks what happens if we take it literally: 302 neurons, connected as published, driving a simulated body on a simulated agar plate, fast enough to run live in a web page. The result crawls at 0.12 body lengths per second with a head-to-tail wave of about 0.6 body lengths, close to a real worm on agar (0.14 and 0.65 [22, 24]), and the smoothness of its crawl falls within or just past the range of real recordings. However, the map alone does not produce this. About 40 per cent of the simulated neurons are stuck fully on and carry no signal, the direction of the crawl depends on a scripted swing of the head, and the worm finds food and warmth only because a formula bends its neck. It also never backs up when it should. We go through each part of the model, separate what comes from the wiring from what I imposed, and finish with the fourteen published experiments I tested it against, of which it passes six for reasons that are not flattering.
+> The nematode *C. elegans* was the first animal to have its whole nervous system mapped, neuron by neuron, and that map has since been redrawn in much more detail [1]. This note asks what happens if we take it literally: 302 neurons, connected as published, driving a simulated body on a simulated agar plate, fast enough to run live in a web page. The result crawls at 0.12 body lengths per second with a head-to-tail wave of about 0.6 body lengths, close to a real worm on agar (0.14 and 0.65 [22, 24]), and the smoothness of its crawl falls within or just past the range of real recordings. However, the map alone does not produce this. About 40 percent of the simulated neurons are stuck fully on and carry no signal, the direction of the crawl depends on a scripted swing of the head, and the worm finds food and warmth only because a formula bends its neck. It also never backs up when it should. We go through each part of the model, separate what comes from the wiring from what I imposed, and finish with the fourteen published experiments I tested it against, of which it passes six for reasons that are not flattering.
 
 <figure class="pair">
-<img src="../web/figures/look-a.png" alt="Worm A: five outlines of a crawling worm, three seconds apart, travelling left to right in an S shape">
-<img src="../web/figures/look-b.png" alt="Worm B: five outlines of a crawling worm, three seconds apart, travelling left to right in an S shape">
+<img src="../web/figures/look-a.png" alt="Worm A: five outlines of a crawling worm, three seconds apart, traveling left to right in an S shape">
+<img src="../web/figures/look-b.png" alt="Worm B: five outlines of a crawling worm, three seconds apart, traveling left to right in an S shape">
 <figcaption><b>Figure 1. One of these is real.</b> Two worms crawling left to right, drawn every 3 seconds, pale to dark. One was filmed under a microscope. The other is arithmetic. The body thickness is drawn in the same way for both.<details><summary>Which one is the real worm?</summary>Worm A. It is a wild-type worm from the Open Worm Movement Database (Schafer lab, CC BY 4.0, recording 1022696), and I kept it out of the tuning. Worm B is the one on this site. If you got it wrong, thank you.</details></figcaption>
 </figure>
 
@@ -45,7 +45,7 @@ A connection's weight is its synapse count divided by 10. Gap junctions are aver
 <figure class="pair">
 <img src="../web/figures/wiring.png" alt="Matrix of connections between 302 neurons, sending neuron down and receiving neuron across; sparse, with diagonal stripes in the lower right corner">
 <img src="../web/figures/stuck.png" alt="Histogram of average activation; 142 of 302 neurons average above 0.9">
-<figcaption><b>Figure 3. The map, and what it does when switched on.</b> Left: every connection between neurons, listed alphabetically. The short diagonal stripes are mostly motor neurons, each talking to its neighbours down the body. Right: how active each neuron is on average over a minute of crawling. Nearly half of them end up in the last bar, which is a problem (Section 3).</figcaption>
+<figcaption><b>Figure 3. The map, and what it does when switched on.</b> Left: every connection between neurons, listed alphabetically. The short diagonal stripes are mostly motor neurons, each talking to its neighbors down the body. Right: how active each neuron is on average over a minute of crawling. Nearly half of them end up in the last bar, which is a problem (Section 3).</figcaption>
 </figure>
 
 **The signs are assumed.** The map does not say which connections excite and which inhibit. I made every neuron excitatory except a documented set that releases GABA (DD, VD, RME, AVL, DVB and RIS [10]). That is 26 inhibitory neurons by evidence and 276 excitatory ones by assumption, and the assumption is certainly wrong for some of them, because real worm synapses also use glutamate receptors of both signs and a whole second system of neuropeptides.
@@ -54,7 +54,7 @@ I also overrode the map in two places. The neurons that command forward motion a
 
 ## 3. A neuron
 
-Most worm neurons do not fire all-or-none spikes. Their voltage slides up and down, and they pass on more or less signal accordingly [9]. This is convenient, because it means a neuron can be modelled as one leaky container of charge. The voltage $V_i$ of neuron $i$ changes with everything flowing in and out:
+Most worm neurons do not fire all-or-none spikes. Their voltage slides up and down, and they pass on more or less signal accordingly [9]. This is convenient, because it means a neuron can be modeled as one leaky container of charge. The voltage $V_i$ of neuron $i$ changes with everything flowing in and out:
 
 $$
 \begin{gathered}
@@ -77,14 +77,14 @@ $$
 
 We call $a_j$ the neuron's activation: 0 is silent and 1 is fully on.
 
-**Nearly half the brain is shouting.** Here is the first real failure. With mostly excitatory wiring and the same S-curve for every neuron, excitation piles up. 126 of the 302 neurons stay above 90 per cent activation the whole time, and only 75 swing by more than 20 per cent. A neuron that is always on is like a horn that is always honking. It is loud, but it tells you nothing.
+**Nearly half the brain is shouting.** Here is the first real failure. With mostly excitatory wiring and the same S-curve for every neuron, excitation piles up. 126 of the 302 neurons stay above 90 percent activation the whole time, and only 75 swing by more than 20 percent. A neuron that is always on is like a horn that is always honking. It is loud, but it tells you nothing.
 
 <figure class="one">
 <img src="../web/figures/raster.png" alt="Activation of 302 neurons over 30 seconds, sorted by average; the top half is solid dark, a band near the bottom flickers in rhythm">
 <figcaption><b>Figure 4. Thirty seconds inside the worm.</b> One row per neuron, busiest at the top. The solid upper half is the part that is stuck on. The flickering band below it is the motor system stepping through the crawl.</figcaption>
 </figure>
 
-I tried giving each neuron its own curve, centred on where that neuron tends to sit. That does fix the shouting, but every version of it I found crawled worse. The better fix is probably to fit the balance of excitation and inhibition to recordings of real brains [19], and I have not done that.
+I tried giving each neuron its own curve, centered on where that neuron tends to sit. That does fix the shouting, but every version of it I found crawled worse. The better fix is probably to fit the balance of excitation and inhibition to recordings of real brains [19], and I have not done that.
 
 **Taking a step in time.** If we hold everything else still for a moment, Eq. 1 has an exact solution, a plain exponential slide from where the voltage is toward where it is headed, $V_i^{\infty}$:
 
@@ -96,7 +96,7 @@ V_i(t+\Delta t)=V_i^{\infty}\qquad\qquad\\[5pt]
 \tag{3}
 $$
 
-where $g_i$ is everything conducting at that moment. The new voltage always lands between the old one and the target, so the simulation cannot blow up, no matter how large the step. It can only get less accurate. The page uses steps of 0.25 ms, and compared with 0.1 ms the crawl changes by less than one per cent (Appendix D).
+where $g_i$ is everything conducting at that moment. The new voltage always lands between the old one and the target, so the simulation cannot blow up, no matter how large the step. It can only get less accurate. The page uses steps of 0.25 ms, and compared with 0.1 ms the crawl changes by less than one percent (Appendix D).
 
 **Noise.** Four kinds of neuron (AVA, AVB, RIM and AWC) receive a small random current, 2 pA in size and with a memory of 100 ms [17]. It comes from a seeded generator, so the same seed always gives the same worm.
 
@@ -114,7 +114,7 @@ $$
 
 The first current pushes an active neuron to be more active. The second builds up slowly ($\tau_a = 1.8$ s) and drags it back down. Together they make a neuron that switches on, gets tired, switches off, recovers, and repeats.
 
-To turn many separate rhythms into one travelling wave, the motor neurons also feel the body bend, as real ones do [3, 11]. A forward-type neuron at segment $k_i$ feels the curvature $\kappa$ half a segment ahead of itself, and a backward-type one half a segment behind:
+To turn many separate rhythms into one traveling wave, the motor neurons also feel the body bend, as real ones do [3, 11]. A forward-type neuron at segment $k_i$ feels the curvature $\kappa$ half a segment ahead of itself, and a backward-type one half a segment behind:
 
 $$
 \begin{gathered}
@@ -138,7 +138,7 @@ $$
 \tag{6}
 $$
 
-What bends the worm is the difference between back and belly, $d_k$. We smooth it along the body, since neighbouring muscles are electrically coupled, and subtract its own running average, giving $\tilde d_k$. Without that subtraction the worm holds a permanent lean, as if looking over its shoulder. The bend that segment $k$ is asking for is then
+What bends the worm is the difference between back and belly, $d_k$. We smooth it along the body, since neighboring muscles are electrically coupled, and subtract its own running average, giving $\tilde d_k$. Without that subtraction the worm holds a permanent lean, as if looking over its shoulder. The bend that segment $k$ is asking for is then
 
 $$
 \begin{gathered}
@@ -198,7 +198,7 @@ $$
 
 The temperature field is in the simulation, but the page has no control for it, so you will have to take Figure 9 on trust or run the code.
 
-**Touch.** The code can poke the touch cells, but the signal dies before it reaches anything that matters. I also had to assume which way the touch cells push the command neurons, as earlier modellers of this circuit did [28]. There is no touch button on the page because it would do nothing.
+**Touch.** The code can poke the touch cells, but the signal dies before it reaches anything that matters. I also had to assume which way the touch cells push the command neurons, as earlier modelers of this circuit did [28]. There is no touch button on the page because it would do nothing.
 
 ## 7. My thumb on the scale
 
@@ -221,7 +221,7 @@ This looks cosmetic. It is not. With the script switched off, **the wave turns a
 <figure class="pair">
 <img src="../web/figures/headon.png" alt="Head script on: bend along the body over 15 seconds, stripes running from head to tail">
 <img src="../web/figures/headoff.png" alt="Head script off: stripes run from tail to head">
-<figcaption><b>Figure 5. The head is steering the ship.</b> The bend of the body from head to tail (across) as time passes (down). Each coloured stripe is one bend travelling along the worm. With the script on, stripes lean toward the tail, and this worm covered 2.9 body lengths forward in 20 seconds. With it off, the same worm from the same start sends its waves the other way and covered 3.2 body lengths backward.</figcaption>
+<figcaption><b>Figure 5. The head is steering the ship.</b> The bend of the body from head to tail (across) as time passes (down). Each colored stripe is one bend traveling along the worm. With the script on, stripes lean toward the tail, and this worm covered 2.9 body lengths forward in 20 seconds. With it off, the same worm from the same start sends its waves the other way and covered 3.2 body lengths backward.</figcaption>
 </figure>
 
 So in this model the neurons and the body make the wave, but the script chooses which way it goes. My first version, with its simpler body, does go forward without the script, at about 0.13 body lengths per second. Therefore something in the smoother body or its new settings flips the balance, and what that is remains open. In real worms, signals passed down the body from the forward command neurons through gap junctions help the wave along [25]. A weak version of that is one suspect, but this is a guess and has not been tested.
@@ -239,12 +239,12 @@ u_{\mathrm{heat}}=-20\;\sigma_T\;\dfrac{T_L-T_R}{2\delta}
 \tag{13}
 $$
 
-where $\delta=0.02$ body lengths to either side of the nose. The behaviour script of Section 7.3 then smooths this, scales it by how attentive the worm is at that moment, and limits it so that the neck cannot fold. Steering by slowly curving toward the better side is something real worms do [14]. Here, it is just not the neurons doing it.
+where $\delta=0.02$ body lengths to either side of the nose. The behavior script of Section 7.3 then smooths this, scales it by how attentive the worm is at that moment, and limits it so that the neck cannot fold. Steering by slowly curving toward the better side is something real worms do [14]. Here, it is just not the neurons doing it.
 
 <figure class="pair">
 <img src="../web/figures/foodon.png" alt="Steering on: all 12 paths lead to the food">
 <img src="../web/figures/foodoff.png" alt="Steering off: 3 of 12 paths reach the food, the others wander away">
-<figcaption><b>Figure 6. Finding food, with and without the formula.</b> Twelve random starts (black dots), each 2.5 body lengths from the food (yellow), with two minutes to find it. Paths that made it are rust, and paths that did not are grey. The same twelve starts are used in both panels.</figcaption>
+<figcaption><b>Figure 6. Finding food, with and without the formula.</b> Twelve random starts (black dots), each 2.5 body lengths from the food (yellow), with two minutes to find it. Paths that made it are rust, and paths that did not are gray. The same twelve starts are used in both panels.</figcaption>
 </figure>
 
 ### 7.3 Moods
@@ -270,7 +270,7 @@ Three more are for show. The throat pumps at two set rates, one on food and one 
 
 ## 8. How real is the crawl?
 
-No neuron or synapse here was fitted to data. Only global settings were. The first round matched published averages for worms on agar [22, 24], a clean travelling wave in the space of real worm postures [23], and getting to food.
+No neuron or synapse here was fitted to data. Only global settings were. The first round matched published averages for worms on agar [22, 24], a clean traveling wave in the space of real worm postures [23], and getting to food.
 
 My first version matched those averages and still looked wrong. It lunged. So I took 17 recordings of wild-type worms from the Open Worm Movement Database [24], used 11 of them to tune ten settings of the body, the muscles, the rhythm and the head script, and kept 6 aside until the end.
 
@@ -353,7 +353,7 @@ Each experiment fires or removes named neurons and asks whether the simulated wo
 - *Trial.* 25 s to settle, then 10 s. Three random starts. At least two must match. There are no other statistics.
 - *Fire.* 100 pA into each named neuron for 0.4 s at the start of the trial. *Remove*: silenced from time zero. *Touch the head*: 100 pA into ALML, ALMR and AVM for 0.4 s.
 - *"Backs up"* means either the reversal counter goes up, or the worm slides back by more than 0.1 body lengths over any 3 s. The counter uses the speed over the last 10 s and needs it below $-0.08$ BL/s, so on its own it would miss a short back-up. The 3 s rule is there to catch those.
-- *Experiment 14* compares the distance covered in 10 s with the same start left intact, and needs less than 60 per cent of it.
+- *Experiment 14* compares the distance covered in 10 s with the same start left intact, and needs less than 60 percent of it.
 
 The numbers are the lowest net forward movement in any 3 s, in body lengths, for the three starts. No start had a reversal.
 
@@ -374,7 +374,7 @@ The numbers are the lowest net forward movement in any 3 s, in body lengths, for
 | 13 | Without the tail touch cells, does a head touch still reverse it? | remove PLML, PLMR, then touch the head | backs up | .08 / .33 / .20 | fail |
 | 14 | Does removing AVB slow it down? | remove AVBL, AVBR | crawls worse | 0.08 / 0.07 / 0.09 of normal distance | pass, through my script |
 
-**Why these passes are weak.** Experiments 8 to 12 ask the worm not to back up, and it never does. Experiments 11 and 12 also have no intact worm to compare with. I ran one: with nothing removed, a head touch reverses it in 0 of 3 starts, so removing cells cannot be what stops it. Experiment 14 passes because the mood script reads the worm's pace from AVB's voltage. With the script off, removing AVB makes it go about 13 per cent further, and the experiment fails.
+**Why these passes are weak.** Experiments 8 to 12 ask the worm not to back up, and it never does. Experiments 11 and 12 also have no intact worm to compare with. I ran one: with nothing removed, a head touch reverses it in 0 of 3 starts, so removing cells cannot be what stops it. Experiment 14 passes because the mood script reads the worm's pace from AVB's voltage. With the script off, removing AVB makes it go about 13 percent further, and the experiment fails.
 
 **What the real experiments were.** The simulation has no genotype: it uses one wiring map for every experiment. The real worms did have one, and it often differs from what the check assumes. Paper details were looked up through PubMed.
 
@@ -383,7 +383,7 @@ The numbers are the lowest net forward movement in any 3 s, in body lengths, for
 | 1 | firing AVA with light gives reversals [31, 32] | AML17 `wtfIs2[Prig-3::Chrimson::SL2::mCherry]` [31]; ZX1023 `lin-15(n765ts); lite-1(ce314); zxIs30[pflp-18::loxP::LacZ::STOP::loxP::ChR2::mCherry::SL2::GFP; pgpa-14::Cre; lin-15+]` [32] |
 | 2 | lighting the head fires AVA, AVD and AVB together and gives a reversal [33]; no AVD-only firing found | `pglr-1::ChR2`, strain name not in the main text |
 | 3 | firing AVE gives reversals [31] | `Popt-3::Chrimson`, strain name not provided |
-| 4 | 35 and 24 per cent reversed [32]; not ASH alone | ZX1021 `lin-15(n765ts); lite-1(ce314); zxEx705[posm-10::loxP::LacZ::STOP::loxP::ChR2::mCherry::SL2::GFP; pgpa-11::Cre; lin-15+]`; ZX1085 `lin-15(n765ts); lite-1(ce314); zxEx711[posm-10::loxP::LacZ::STOP::loxP::ChR2::mCherry::SL2::GFP; pnhr-79::Cre; lin-15+]` [32] |
+| 4 | 35 and 24 percent reversed [32]; not ASH alone | ZX1021 `lin-15(n765ts); lite-1(ce314); zxEx705[posm-10::loxP::LacZ::STOP::loxP::ChR2::mCherry::SL2::GFP; pgpa-11::Cre; lin-15+]`; ZX1085 `lin-15(n765ts); lite-1(ce314); zxEx711[posm-10::loxP::LacZ::STOP::loxP::ChR2::mCherry::SL2::GFP; pnhr-79::Cre; lin-15+]` [32] |
 | 5, 6 | ALM and AVM fired together, 15 worms, reversal [33] | AQ2334 `lite-1(ce314); ljIs123[pmec-4::ChR2(codon optimized); Punc-122::rfp]` (genotype from [32]) |
 | 7 | firing RIM gives reversals [31]; see below | QW910 `zfIs9[Ptdc-1::ChR2::GFP, lin-15+]; lite-1(ce314)X` |
 | 8 | no direct match in a plain background found | not found |
@@ -431,9 +431,9 @@ Tail gain and head gain count as two settings, which makes ten. The rest is shar
 | Sideways to lengthways drag $K_N/K_T$ | 40 |
 | Running average of each bend | up to 40 s |
 
-In Eq. 8, $\phi^{*}_j=0.4\tanh(\kappa_jL/0.4)$, where $\kappa_j$ is the average of the two neighbouring $\kappa^{*}_k$ and $L=1/24$ is one link, and $B=K_N/(\tau_\ell\,q^4L)$ with $q=2\pi/0.65$. In Eq. 9, $D_k=L(K_T\,\hat t_k\hat t_k^{\top}+K_N\,\hat n_k\hat n_k^{\top})$ for a link pointing along $\hat t_k$. In Eq. 4, $a_{\mathrm{rest}}$ is the activation at $-60$ mV. All 23 joints and the motion of the whole body are solved together, once per millisecond.
+In Eq. 8, $\phi^{*}_j=0.4\tanh(\kappa_jL/0.4)$, where $\kappa_j$ is the average of the two neighboring $\kappa^{*}_k$ and $L=1/24$ is one link, and $B=K_N/(\tau_\ell\,q^4L)$ with $q=2\pi/0.65$. In Eq. 9, $D_k=L(K_T\,\hat t_k\hat t_k^{\top}+K_N\,\hat n_k\hat n_k^{\top})$ for a link pointing along $\hat t_k$. In Eq. 4, $a_{\mathrm{rest}}$ is the activation at $-60$ mV. All 23 joints and the motion of the whole body are solved together, once per millisecond.
 
-A lawn of food lasts 45 s of continuous eating. While eating, the bends shrink by about 43 per cent and the throat pumps at about 3.5 Hz instead of 0.7, which is the right order of magnitude for real worms [21].
+A lawn of food lasts 45 s of continuous eating. While eating, the bends shrink by about 43 percent and the throat pumps at about 3.5 Hz instead of 0.7, which is the right order of magnitude for real worms [21].
 
 **The recordings** are from the Open Worm Movement Database (Schafer lab, CC BY 4.0) [24], listed by their Zenodo numbers. On food, fitted: [1023623](https://zenodo.org/records/1023623), [1025188](https://zenodo.org/records/1025188), [1006494](https://zenodo.org/records/1006494), [1030371](https://zenodo.org/records/1030371), [1006562](https://zenodo.org/records/1006562), [1007295](https://zenodo.org/records/1007295), [1023415](https://zenodo.org/records/1023415), [1027934](https://zenodo.org/records/1027934). On food, held back: [1022696](https://zenodo.org/records/1022696), [1031222](https://zenodo.org/records/1031222), [1028417](https://zenodo.org/records/1028417), [1031256](https://zenodo.org/records/1031256). Off food, fitted: [1033115](https://zenodo.org/records/1033115), [1033297](https://zenodo.org/records/1033297), [1033285](https://zenodo.org/records/1033285). Off food, held back: [1033289](https://zenodo.org/records/1033289), [1033189](https://zenodo.org/records/1033189). One of the tuning set, 1023623, has no stretch of crawling steady enough to appear in Figure 7.
 
@@ -445,7 +445,7 @@ Fourteen global settings came from an evolution strategy, first for the crawl an
 
 <details><summary>The microscope, the bite marks and the glowing neurons</summary>
 
-**The worm.** A smooth curve [18] runs through the 24 links and a little past each end, and a shader paints the outline and the organs over it: the mouth, the two bulbs of the throat, the dark grainy gut and the gonads. The colours were matched to real footage of worms on agar.
+**The worm.** A smooth curve [18] runs through the 24 links and a little past each end, and a shader paints the outline and the organs over it: the mouth, the two bulbs of the throat, the dark grainy gut and the gonads. The colors were matched to real footage of worms on agar.
 
 **Eating.** The mouth opens and shuts with the pumping phase $p$, and each open moment thins the food $F$ around the mouth at $r_m$:
 
@@ -486,11 +486,11 @@ This is also why the neurons that are stuck on look dark. Blue cells sense, yell
 | 0.25 ms | 0.327 | 0.146 | 0.55 | 48 |
 | 0.50 ms | 0.326 | 0.146 | 0.55 | 87 |
 
-(No moods and no noise, one start. The last column is native code on one thread, measured on the first version. The one on the page is about 8 per cent slower.)
+(No moods and no noise, one start. The last column is native code on one thread, measured on the first version. The one on the page is about 8 percent slower.)
 
-At 0.1 ms, WebAssembly takes about 134,000 steps per second against 200,000 for native code. Each step is about 5,800 multiply-adds plus an exponential for every neuron. Plain JavaScript would also have kept up: WebAssembly ran the neuron step about 1.5 times faster, but JavaScript still managed 23 times real time. (Timings are from my home PC, an Intel Core Ultra 7 265KF, 25 to 27 December 2026.)
+At 0.1 ms, WebAssembly takes about 134,000 steps per second against 200,000 for native code. Each step is about 5,800 multiply-adds plus an exponential for every neuron. Plain JavaScript would also have kept up: WebAssembly ran the neuron step about 1.5 times faster, but JavaScript still managed 23 times real time. (Timings are from my home PC, an Intel Core Ultra 7 265KF, December 25 to 27, 2026.)
 
-**How the page measures itself.** Waves per second comes from the middle of the body crossing zero bend. Speed is the distance the body's centre moves along the direction of the head over 10 s. Wavelength comes from the delay between two segments four apart. A reversal is any time that speed falls below $-0.08$ body lengths per second. The recordings in Section 8 were measured with a different tool, on steady crawling only, so its numbers are slightly higher.
+**How the page measures itself.** Waves per second comes from the middle of the body crossing zero bend. Speed is the distance the body's center moves along the direction of the head over 10 s. Wavelength comes from the delay between two segments four apart. A reversal is any time that speed falls below $-0.08$ body lengths per second. The recordings in Section 8 were measured with a different tool, on steady crawling only, so its numbers are slightly higher.
 
 `cargo run -p bench --release --features page -- paper out/` re-runs the numbers and curves behind the figures.
 
