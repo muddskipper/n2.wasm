@@ -81,7 +81,7 @@ function target(i) {
     const [side, u, back] = BODY[m][i], n = Math.round(u * (N - 1)), k = 4 * n; z = deep[3 * n] + deep[3 * n + 1] * back + deep[3 * n + 2] * side;
     depth[i] = Math.min(1.35, Math.max(0.42, 1 + z * 1.1)); return [spine[k] + spine[k + 2] * back + flank[k] * side, spine[k + 1] + spine[k + 3] * back + flank[k + 1] * side];
   } else {
-    const [px, py, pz] = WEB[m][i], c = Math.cos(S.yaw), s = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch), x1 = px * c + pz * s, z1 = -px * s + pz * c, k = Math.min(A.w, A.h) * 0.47;
+    const [px, py, pz] = WEB[m][i], c = Math.cos(S.yaw), s = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch), x1 = px * c + pz * s, z1 = -px * s + pz * c, k = Math.min(A.w, A.h) * (A.tall ? 0.55 : 0.47);
     const y1 = py * cp - z1 * sp; z = py * sp + z1 * cp; const f = 3.2 / (3.2 - z); x = x1 * k * f; y = y1 * k * f;
   }
   depth[i] = S.view === 'job' ? 1 : Math.min(1.35, Math.max(0.42, 1 + z * 0.42));
@@ -254,11 +254,20 @@ function card() {
   $('#mute').textContent = worm.silenced.has(i) ? 'Turn it back on' : 'Silence it';
   $('#talks').innerHTML = `<h3>Talks to ${out[i].length}<span>synapses</span></h3>${out[i].length ? list(out[i], 'out') : '<p>No synapses onto other neurons.</p>'}<h3>Listens to ${into[i].length}<span>synapses</span></h3>${into[i].length ? list(into[i], 'in') : '<p>No synapses from other neurons.</p>'}${elec[i].length ? `<p>Also joined electrically to ${elec[i].length} ${elec[i].length > 1 ? 'cells' : 'cell'}.</p>` : ''}`;
 }
-function select(i) { S.sel = i; S.all = null; card(); if (i >= 0) $('#info').scrollTop = 0; }
+function select(i) {
+  const had = S.sel >= 0; S.sel = i; S.all = null; sheet(false); if (i < 0) full(false); card(); if (i >= 0) $('#info').scrollTop = 0;
+  if (small.matches && S.open && !S.leaving && had !== (i >= 0)) { size(); travel(420, 0, () => 0); } // the card takes some room, so the graph shifts to stay whole
+}
+/* On a small screen, search, circuits and switches wait in a sheet behind one button. */
+const small = matchMedia('(max-width: 899px)'), full = (on) => { box.classList.toggle('full', on); $('#details').setAttribute('aria-expanded', on); $('#details').textContent = on ? 'Less' : 'Details'; };
+const sheet = (on) => { $('#sheet').hidden = !on; box.classList.toggle('sheet', on); $('#options').setAttribute('aria-expanded', on); };
+const [findBox, circuitBox, strongBox] = [$('.find'), $('#circuits'), $('#strong').parentNode];
+function arrange() { sheet(false); const extras = [strongBox, $('#gaps'), $('#pairs'), $('#wake')]; if (small.matches) $('#sheet').append(findBox, circuitBox, ...extras); else { $('#left').prepend(findBox, circuitBox); $('.tools').append(...extras, $('#options')); } }
+small.addEventListener('change', arrange);
 function circuit(k) { S.circuit = k; const set = CIRCUITS[k][1]; for (let i = 0; i < N; i++) mask[i] = !set || set.includes(D.cls[i]) ? 1 : 0.16; document.querySelectorAll('#circuits button').forEach((b, n) => b.setAttribute('aria-pressed', n === k)); if (S.sel >= 0 && mask[S.sel] < 0.9) select(-1); }
 function view(v) { if (v === S.view) return; S.view = v; reset(); if (v === 'body') { face = null; backbone(0); } travel(1000, 380, (i) => (D.body[i][1] + 1) / 2); document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === v)); tip(v); }
 const TIPS = { job: ['The best connected cells sit in the middle of each group.', 'move'], body: ['The live worm, up close. I stretched its crowded head and drew it fatter.', 'rotate'], web: ['Cells that share the most connections sit close together.', 'rotate'] };
-const tip = (v) => { const touch = matchMedia('(pointer: coarse)').matches, [what, does] = TIPS[v]; $('#tip').innerHTML = `${what} <b>Drag to ${does}, ${touch ? 'pinch' : 'scroll'} to zoom.</b>`; };
+const tip = (v) => { const touch = matchMedia('(pointer: coarse)').matches, [what, does] = TIPS[v]; $('#tip').innerHTML = `${what} <b>Drag to ${does}, ${touch ? 'pinch' : 'scroll'} to zoom.</b>`; $('#tip').getAnimations().forEach((a) => { a.cancel(); a.play(); }); };
 const solid = () => S.view !== 'job', turnUp = (a) => { S.pitch = Math.max(-1.45, Math.min(1.45, S.pitch + a)); };
 const reset = () => { S.zoom = 1; S.pan = [0, 0]; S.held = false; S.drift = [0, 0]; if (S.view === 'web') { S.yaw = 0.5; S.pitch = 0.35; } if (S.view === 'body') S.yaw = S.pitch = 0; };
 const level = () => { reset(); travel(600, 0, () => 0); };
@@ -305,7 +314,7 @@ let drag = null, moved = 0; const fingers = new Map();
 const hit = (x, y, reach) => { let k = -1, best = reach; for (let i = 0; i < N; i++) { if (mask[i] < 0.5) continue; const d = Math.hypot(pos[2 * i] - x, pos[2 * i + 1] - y) - nodeSize[i] * 0.5; if (d < best) { best = d; k = i; } } return k; };
 const zoomAt = (x, y, f) => { const z = Math.min(7, Math.max(0.35, S.zoom * f)), cx = area.x + area.w / 2, cy = area.y + area.h / 2; S.pan[0] += (x - cx) * (1 / S.zoom - 1 / z); S.pan[1] += (y - cy) * (1 / S.zoom - 1 / z); S.zoom = z; near60 = performance.now(); };
 const slide = (dx, dy) => { S.pan[0] -= dx / S.zoom; S.pan[1] -= dy / S.zoom; };
-over.addEventListener('pointerdown', (e) => { e.preventDefault(); document.activeElement?.blur?.(); if (e.button === 1) return; over.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); drag = { t: e.timeStamp, move: e.button === 2 || e.shiftKey || !solid() }; S.drift = [0, 0]; if (fingers.size === 1) moved = 0; });
+over.addEventListener('pointerdown', (e) => { e.preventDefault(); sheet(false); document.activeElement?.blur?.(); if (e.button === 1) return; over.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); drag = { t: e.timeStamp, move: e.button === 2 || e.shiftKey || !solid() }; S.drift = [0, 0]; if (fingers.size === 1) moved = 0; });
 over.addEventListener('pointermove', (e) => {
   if (!drag) { S.hover = e.pointerType === 'mouse' ? hit(e.clientX, e.clientY, 13) : -1; over.style.cursor = S.hover >= 0 ? 'pointer' : 'grab'; return; }
   const was = fingers.get(e.pointerId); if (!was) return; const dx = e.clientX - was[0], dy = e.clientY - was[1];
@@ -323,12 +332,12 @@ for (const t of ['contextmenu', 'dragstart', 'selectstart', 'mousedown']) over.a
 over.addEventListener('dblclick', level);
 
 $('#circuits').innerHTML = CIRCUITS.map(([t], k) => `<button data-circuit="${k}" aria-pressed="${!k}">${t}</button>`).join('');
-tip('job');
+arrange(); tip('job');
 box.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.cell) { select(+d.cell); if (mask[+d.cell] < 0.9) circuit(0); find.value = ''; hits(); }
-  if (d.all) { S.all = d.all; card(); } if (d.circuit) circuit(+d.circuit); if (d.view) view(d.view);
-  if (b.id === 'zap') zap(S.sel); if (b.id === 'mute') silence(S.sel); if (b.id === 'shut') close(); if (b.id === 'level') level(); if (b.id === 'in' || b.id === 'out') { hold(); zoomAt(area.x + area.w / 2, area.y + area.h / 2, b.id === 'in' ? 1.4 : 1 / 1.4); } if (b.id === 'drop') select(-1); if (b.id === 'hold') worm.toggle(); if (b.id === 'feedp') worm.feed();
+  if (d.all) { S.all = d.all; card(); } if (d.circuit) { circuit(+d.circuit); sheet(false); } if (d.view) view(d.view);
+  if (b.id === 'zap') zap(S.sel); if (b.id === 'mute') silence(S.sel); if (b.id === 'shut') close(); if (b.id === 'level') level(); if (b.id === 'in' || b.id === 'out') { hold(); zoomAt(area.x + area.w / 2, area.y + area.h / 2, b.id === 'in' ? 1.4 : 1 / 1.4); } if (b.id === 'drop') select(-1); if (b.id === 'options') sheet($('#sheet').hidden); if (b.id === 'details') full(!box.classList.contains('full')); if (b.id === 'hold') worm.toggle(); if (b.id === 'feedp') worm.feed();
   if (b.id === 'wake') { for (const i of [...worm.silenced]) worm.silence(i, false); b.hidden = true; card(); }
   if (b.id === 'gaps') { S.gap = !S.gap; b.setAttribute('aria-checked', S.gap); } if (b.id === 'pairs') { S.merged = !S.merged; b.setAttribute('aria-checked', S.merged); regroup(); travel(800, 200, () => Math.random()); }
 });
@@ -339,7 +348,7 @@ function hits() { const q = find.value.trim().toUpperCase(); const all = q ? D.n
 find.addEventListener('input', hits); find.addEventListener('keydown', (e) => { if (e.key === 'Enter') found.querySelector('button')?.click(); });
 addEventListener('keydown', (e) => {
   if (!S.open || e.ctrlKey || e.metaKey || e.altKey) return; const typing = e.target === find;
-  if (e.key === 'Escape') { if (typing && find.value) { find.value = ''; hits(); } else if (S.sel >= 0) select(-1); else close(); }
+  if (e.key === 'Escape') { if (typing && find.value) { find.value = ''; hits(); } else if (!$('#sheet').hidden) sheet(false); else if (S.sel >= 0) select(-1); else close(); }
   if (typing) return; if (e.key === '/') { e.preventDefault(); find.focus(); }
   const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], c = [area.x + area.w / 2, area.y + area.h / 2];
   if (way && e.target.id !== 'strong') { e.preventDefault(); hold(); near60 = performance.now() + 300; if (solid() && !e.shiftKey) { S.yaw += way[0] * 0.12; turnUp(-way[1] * 0.12); } else slide(-way[0] * 40, -way[1] * 40); }

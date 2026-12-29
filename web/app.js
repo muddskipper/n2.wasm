@@ -18,6 +18,17 @@ root.addEventListener('click', (e) => {
   if (d === 'pause') { worm.toggle(); playing(); }
   if (d === 'look') { dark = !dark; worm.setLook(dark ? 'glow' : 'photo'); say(b, dark ? 'Lights on' : 'Lights out'); $('.first').classList.toggle('alt', dark); say($('[data-view-name]'), dark ? 'Simulation view' : 'Simulated microscope view'); }
 });
+// The sketched arrow. Side by side it is a fixed drawing; stacked, it is drawn from the circled words down to "What's fake", wherever the text wraps.
+const arrow = $('.arrow'), drawn = [...arrow.children].map((p) => p.getAttribute('d'));
+function sketch() {
+  const [shaft, head] = arrow.children; if (!matchMedia('(max-width: 759px)').matches) { arrow.setAttribute('viewBox', '0 0 200 150'); shaft.setAttribute('d', drawn[0]); head.setAttribute('d', drawn[1]); return; }
+  const o = arrow.getBoundingClientRect(), a = $('.ring').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents($('.truth>div:last-child h2')); const t = r.getBoundingClientRect();
+  const x = a.left + a.width / 2 - o.left, y = a.bottom + 9 - o.top, X = t.right + 14 - o.left, Y = t.top + t.height / 2 - o.top, h = Y - y, s = Math.min(o.width - 8, Math.max(x, X) + 62);
+  arrow.setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
+  shaft.setAttribute('d', `M${x} ${y}C${x + 4} ${y + h * 0.3} ${s} ${y + h * 0.12} ${s - 6} ${y + h * 0.42}c-4 24-36 24-34 4 2-18 38-16 37 ${h * 0.14}C${s - 4} ${Y - h * 0.08} ${X + 44} ${Y - 2} ${X} ${Y}`);
+  head.setAttribute('d', `M${X + 15} ${Y - 12}C${X + 10} ${Y - 6} ${X + 5} ${Y - 2} ${X} ${Y}c7 2 13 6 19 11`);
+}
+sketch(); new ResizeObserver(sketch).observe($('.truth')); document.fonts?.ready.then(sketch);
 const route = () => (location.hash === '#brain' ? viewer.open(mount) : viewer.close());
 addEventListener('hashchange', route); if (location.hash === '#brain') setTimeout(route, 700);
 window.worm = worm; window.viewer = viewer;

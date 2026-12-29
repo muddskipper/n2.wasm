@@ -1,7 +1,7 @@
 // "How inefficient is it?" as a short explainer: the simple worm is one big dot, it shrinks to its true size,
 // then the other dots fly in, a few at first and then a flood, until all 1,900 are there. Plays once when seen.
 const N = 1900, COLS = 50, ROWS = 38, R = 3.1, PAD = 170, W = COLS * 10, H = ROWS * 10; // in drawing units; PAD is room to fly in from
-const SHRINK = 1.5, SHRUNK = 2.2, FILL = 4.2, FLY = 0.85, END = SHRUNK + FILL + FLY; // seconds
+const SHRINK = 1.35, SHRUNK = 2, FILL = 3.5, FLY = 0.8, END = SHRUNK + FILL + FLY; // seconds
 const INK = '#111a1d', GREEN = '#1b8f3a';
 const clamp = (t) => Math.min(1, Math.max(0, t)), out = (t) => 1 - (1 - t) ** 3, inOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const land = (t) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2; // eases in a touch past its spot, then settles
