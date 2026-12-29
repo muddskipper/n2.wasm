@@ -530,7 +530,7 @@ At 0.1 ms, WebAssembly takes about 134,000 steps per second against 200,000 for 
 30. Li, P. *et al.* Multi-timescale motor circuit dynamics underlie adaptive and efficient exploratory behavior. *Curr. Biol.* **36**, 2990-3004 (2026).
 31. Kumar, S., Sharma, A. K., Tran, A., Liu, M. & Leifer, A. M. Inhibitory feedback from the motor circuit gates mechanosensory processing in *Caenorhabditis elegans*. *PLoS Biol.* **21**, e3002280 (2023). https://doi.org/10.1371/journal.pbio.3002280
 32. Schmitt, C. *et al.* Specific expression of channelrhodopsin-2 in single neurons of *Caenorhabditis elegans*. *PLoS One* **7**, e43164 (2012). https://doi.org/10.1371/journal.pone.0043164
-33. Stirman, J. N. *et al.* Real-time multimodal optical control of neurons and muscles in freely behaving *Caenorhabditis elegans*. *Nat. Methods* **8**, 153-158 (2011). https://doi.org/10.1038/nmeth.1555
+33. Stirman, J. N. *et al.* Real-time multimodal optical control of neurons and muscles in freely behaving *Caenorhabditis elegans*. *Nat. Methods* **8**, 153-158 (2011). https://pmc.ncbi.nlm.nih.gov/articles/PMC3189501/
 34. Chalfie, M. & Sulston, J. Developmental genetics of the mechanosensory neurons of *Caenorhabditis elegans*. *Dev. Biol.* **82**, 358-370 (1981). https://doi.org/10.1016/0012-1606(81)90459-0
 35. Chalfie, M. *et al.* The neural circuit for touch sensitivity in *Caenorhabditis elegans*. *J. Neurosci.* **5**, 956-964 (1985). https://doi.org/10.1523/JNEUROSCI.05-04-00956.1985
 36. Piggott, B. J., Liu, J., Feng, Z., Wescott, S. A. & Xu, X. Z. S. The neural circuits and synaptic mechanisms underlying motor initiation in *C. elegans*. *Cell* **147**, 922-933 (2011). https://doi.org/10.1016/j.cell.2011.08.053
